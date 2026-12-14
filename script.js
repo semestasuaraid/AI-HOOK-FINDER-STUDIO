@@ -2,6 +2,8 @@ const $ = (id) => document.getElementById(id);
 let selectedAI = "chatgpt";
 let currentHooks = [];
 let currentPrompt = "";
+let transcriptChunks = [];
+let activeChunkIndex = 0;
 let toastTimer;
 
 function toast(message) {
@@ -28,8 +30,46 @@ function setAI(ai) {
   selectedAI = ai;
   document.querySelectorAll(".ai-card").forEach(btn => btn.classList.toggle("selected", btn.dataset.ai === ai));
 }
+function splitTranscript() {
+  const raw = $("transcript").value.trim();
+  if (!raw) return toast("Tempel transkrip terlebih dahulu.");
+  const maxChars = Number($("chunkSize").value) || 12000;
+  const lines = raw.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const chunks = []; let current = []; let count = 0;
+  for (const line of lines) {
+    if (current.length && count + line.length + 1 > maxChars) {
+      chunks.push(current.join("\n")); current = []; count = 0;
+    }
+    current.push(line); count += line.length + 1;
+  }
+  if (current.length) chunks.push(current.join("\n"));
+  transcriptChunks = chunks; activeChunkIndex = 0;
+  renderChunkWorkspace(); $("progressBar").style.width = "10%";
+  $("analysisStatus").textContent = `${chunks.length} bagian transkrip siap dianalisis.`;
+  saveState(); toast(`${chunks.length} bagian berhasil dibuat.`);
+}
+function renderChunkWorkspace() {
+  const workspace = $("chunkWorkspace");
+  if (!transcriptChunks.length) { workspace.classList.add("hidden"); return; }
+  workspace.classList.remove("hidden");
+  const chunk = transcriptChunks[activeChunkIndex] || "";
+  $("chunkPosition").textContent = `Bagian ${activeChunkIndex + 1} / ${transcriptChunks.length}`;
+  $("chunkInfo").textContent = `${chunk.length.toLocaleString("id-ID")} karakter · ${chunk.split(/\r?\n/).length} baris · Hasil tiap bagian dapat digabung.`;
+  $("chunkProgressBar").style.width = `${((activeChunkIndex + 1) / transcriptChunks.length) * 100}%`;
+  $("prevChunkBtn").disabled = activeChunkIndex === 0;
+  $("nextChunkBtn").disabled = activeChunkIndex >= transcriptChunks.length - 1;
+}
+function moveChunk(step) {
+  activeChunkIndex = Math.max(0, Math.min(transcriptChunks.length - 1, activeChunkIndex + step));
+  renderChunkWorkspace();
+}
+function buildChunkPrompt() {
+  if (!transcriptChunks.length) return toast("Bagi transkrip terlebih dahulu.");
+  buildPrompt();
+  if (currentPrompt) toast(`Prompt bagian ${activeChunkIndex + 1} siap.`);
+}
 function buildPrompt() {
-  const transcript = $("transcript").value.trim();
+  const transcript = transcriptChunks.length ? transcriptChunks[activeChunkIndex] : $("transcript").value.trim();
   if (!transcript) {
     toast("Tempel transkrip video terlebih dahulu.");
     $("transcript").focus();
@@ -37,7 +77,7 @@ function buildPrompt() {
   }
   const title = $("videoTitle").value.trim() || "Tidak diberikan";
   const duration = $("videoDuration").value;
-  currentPrompt = `Bertindaklah sebagai senior short-form video editor, viral content researcher, dan transcript analyst.\n\nTUGAS: Analisis transkrip video panjang berikut dan temukan tepat 20 kandidat klip terbaik untuk Reels, TikTok, dan YouTube Shorts.\n\nMETADATA:\nJudul: ${title}\nDurasi sumber: ${duration}\nBahasa output: Bahasa Indonesia + English bila relevan.\n\nKRITERIA:\n- Prioritaskan momen dengan curiosity gap, kejutan, konflik, humor, emosi, insight praktis, atau cerita kuat.\n- Pilih klip yang dapat dipahami secara mandiri.\n- Durasi ideal 20–60 detik; jangan memaksakan jika konteks membutuhkan sedikit lebih panjang.\n- Awal klip harus masuk langsung ke inti; jangan memotong kalimat sehingga maknanya berubah.\n- Kutipan harus benar-benar berasal dari transkrip. Jangan mengarang ucapan.\n- Gunakan timestamp yang tersedia. Jika tidak ada timestamp akhir yang jelas, estimasikan secara hati-hati dan beri catatan perlu verifikasi.\n- Hindari 20 klip yang mengulang momen atau gagasan yang sama.\n- Jangan menyatakan skor sebagai prediksi pasti viral. Nilai hanya daya tarik editorial.\n\nKELUARAN:\nBalas HANYA JSON valid tanpa markdown fence dengan struktur:\n{\n  "hooks": [\n    {\n      "rank": 1,\n      "start": "00:12:35",\n      "end": "00:13:12",\n      "duration": "37 detik",\n      "quote": "Kutipan asli dari transkrip",\n      "hook": "Kalimat pembuka / on-screen hook",\n      "summary": "Ringkasan isi klip",\n      "reason": "Alasan momen ini layak dipilih",\n      "viral_score": 9,\n      "retention_score": 8,\n      "title": "Judul klip",\n      "caption": "Caption singkat dengan hook",\n      "subtitle": "Teks subtitle pembuka 1–3 baris",\n      "hashtags": ["#Podcast", "#Shorts", "#Reels"],\n      "cta": "Ajakan bertindak yang relevan"\n    }\n  ]\n}\n\nSertakan 20 objek dalam array hooks. Skor 1–10. Jika transkrip tidak cukup untuk 20 momen yang layak, jangan mengarang; kembalikan jumlah yang benar-benar didukung dan jelaskan keterbatasan di field reason.\n\nTRANSKRIP:\n${transcript}`;
+  currentPrompt = `Bertindaklah sebagai senior short-form video editor, viral content researcher, dan transcript analyst.\n\nTUGAS: Analisis transkrip video panjang berikut dan temukan tepat 20 kandidat klip terbaik untuk Reels, TikTok, dan YouTube Shorts.\n\nMETADATA:\nJudul: ${title}\nDurasi sumber: ${duration}\nBahasa output: Bahasa Indonesia + English bila relevan.\n\nKRITERIA:\n- Prioritaskan momen dengan curiosity gap, kejutan, konflik, humor, emosi, insight praktis, atau cerita kuat.\n- Pilih klip yang dapat dipahami secara mandiri.\n- Durasi ideal 20–60 detik; jangan memaksakan jika konteks membutuhkan sedikit lebih panjang.\n- Awal klip harus masuk langsung ke inti; jangan memotong kalimat sehingga maknanya berubah.\n- Kutipan harus benar-benar berasal dari transkrip. Jangan mengarang ucapan.\n- Gunakan timestamp yang tersedia. Jika tidak ada timestamp akhir yang jelas, estimasikan secara hati-hati dan beri catatan perlu verifikasi.\n- Hindari 20 klip yang mengulang momen atau gagasan yang sama.\n- Jangan menyatakan skor sebagai prediksi pasti viral. Nilai hanya daya tarik editorial.\n\nKELUARAN:\nBalas HANYA JSON valid tanpa markdown fence dengan struktur:\n{\n  "hooks": [\n    {\n      "rank": 1,\n      "start": "00:12:35",\n      "end": "00:13:12",\n      "duration": "37 detik",\n      "quote": "Kutipan asli dari transkrip",\n      "hook": "Kalimat pembuka / on-screen hook",\n      "summary": "Ringkasan isi klip",\n      "reason": "Alasan momen ini layak dipilih",\n      "viral_score": 9,\n      "retention_score": 8,\n      "title": "Judul klip",\n      "caption": "Caption singkat dengan hook",\n      "subtitle": "Teks subtitle pembuka 1–3 baris",\n      "hashtags": ["#Podcast", "#Shorts", "#Reels"],\n      "cta": "Ajakan bertindak yang relevan"\n    }\n  ]\n}\n\nSertakan maksimal 5 objek dalam array hooks untuk bagian ini. Skor 1–10. Jangan mengarang momen. Gunakan timestamp asli. Ini bagian ${transcriptChunks.length ? ` ${activeChunkIndex+1} dari ${transcriptChunks.length}` : "seluruh transkrip"}. Kandidat dari semua bagian akan digabung dan diperingkat ulang.\n\nTRANSKRIP:\n${transcript}`;
   $("copyPromptBtn").disabled = false;
   $("openAiBtn").disabled = false;
   $("analysisStatus").textContent = "Prompt siap. Salin prompt lalu kirim ke AI pilihan Anda.";
@@ -142,11 +182,18 @@ function importResults() {
   try {
     const hooks = parseHooks($("aiResult").value.trim());
     if (!hooks.length) throw new Error("Array hooks masih kosong.");
-    currentHooks = hooks.sort((a,b)=>a.rank-b.rank);
+    const existingKeys = new Set(currentHooks.map(h => `${String(h.start).trim()}|${String(h.end).trim()}`.toLowerCase()));
+    let added = 0;
+    for (const hook of hooks) {
+      const key = `${String(hook.start).trim()}|${String(hook.end).trim()}`.toLowerCase();
+      if (!existingKeys.has(key)) { currentHooks.push(hook); existingKeys.add(key); added++; }
+    }
+    currentHooks.sort((a,b)=>a.start.localeCompare(b.start, undefined, {numeric:true}));
+    currentHooks = currentHooks.map((h,i)=>({...h, rank:i+1}));
     renderResults();
     updateStats();
     saveState();
-    toast(`${hooks.length} hook berhasil diproses.`);
+    toast(`${added} hook baru ditambahkan; total ${currentHooks.length}.`);
   } catch (err) { toast(err.message); }
 }
 function csvCell(value) {
@@ -168,7 +215,7 @@ function saveState() {
   try {
     localStorage.setItem("ahfs_state",JSON.stringify({
       videoUrl:$("videoUrl").value,videoTitle:$("videoTitle").value,videoDuration:$("videoDuration").value,
-      transcript:$("transcript").value,aiResult:$("aiResult").value,hooks:currentHooks
+      transcript:$("transcript").value,aiResult:$("aiResult").value,hooks:currentHooks,chunks:transcriptChunks,activeChunkIndex
     }));
   } catch { toast("Penyimpanan lokal penuh. Ekspor hasil sebagai CSV."); }
 }
@@ -182,6 +229,9 @@ function loadState() {
     $("transcript").value=data.transcript||"";
     $("aiResult").value=data.aiResult||"";
     currentHooks=Array.isArray(data.hooks)?data.hooks:[];
+    transcriptChunks=Array.isArray(data.chunks)?data.chunks:[];
+    activeChunkIndex=Math.min(Number(data.activeChunkIndex)||0,Math.max(0,transcriptChunks.length-1));
+    renderChunkWorkspace();
     renderResults();updateStats();updateTextMeta();
   } catch {}
 }
@@ -193,9 +243,13 @@ function showSample() {
   $("aiResult").value=JSON.stringify(demo,null,2);
   importResults();
 }
-$("transcript").addEventListener("input",updateTextMeta);
+$("transcript").addEventListener("input",()=>{updateTextMeta(); if(transcriptChunks.length){transcriptChunks=[];renderChunkWorkspace();}});
 document.querySelectorAll(".ai-card").forEach(btn=>btn.addEventListener("click",()=>setAI(btn.dataset.ai)));
 $("buildPromptBtn").addEventListener("click",buildPrompt);
+$("splitBtn").addEventListener("click",splitTranscript);
+$("prevChunkBtn").addEventListener("click",()=>moveChunk(-1));
+$("nextChunkBtn").addEventListener("click",()=>moveChunk(1));
+$("analyzeChunkBtn").addEventListener("click",buildChunkPrompt);
 $("copyPromptBtn").addEventListener("click",()=>copyText(currentPrompt));
 $("openAiBtn").addEventListener("click",openAI);
 $("importBtn").addEventListener("click",importResults);
@@ -210,7 +264,7 @@ $("openYoutubeBtn").addEventListener("click",()=>{
 });
 $("clearBtn").addEventListener("click",()=>{
   if(!confirm("Hapus transkrip dan hasil analisis dari layar?")) return;
-  $("transcript").value="";$("aiResult").value="";currentHooks=[];currentPrompt="";
+  $("transcript").value="";$("aiResult").value="";currentHooks=[];currentPrompt="";transcriptChunks=[];activeChunkIndex=0;renderChunkWorkspace();
   $("copyPromptBtn").disabled=true;$("openAiBtn").disabled=true;
   renderResults();updateStats();updateTextMeta();saveState();toast("Form berhasil dibersihkan.");
 });

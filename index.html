@@ -50,6 +50,15 @@
 [00:01:05] Ada satu hal yang jarang orang tahu...
 [00:02:18] Ini yang membuat saya terkejut..."></textarea>
         <div class="text-meta"><span id="charCount">0 karakter</span><span id="lineCount">0 baris</span></div>
+        <div class="chunk-tool">
+          <div class="chunk-head"><div><b>LONG TRANSCRIPT PROCESSOR</b><small>Pecah transkrip panjang menjadi bagian yang mudah dianalisis AI.</small></div><span class="chunk-badge">v1.1</span></div>
+          <div class="chunk-controls"><label for="chunkSize">Ukuran tiap bagian</label>
+            <select id="chunkSize"><option value="8000">8.000 karakter · lebih ringan</option><option value="12000" selected>12.000 karakter · seimbang</option><option value="16000">16.000 karakter · lebih banyak konteks</option></select>
+            <button class="secondary-btn" id="splitBtn">✂ BAGI TRANSKRIP</button></div>
+          <div id="chunkWorkspace" class="chunk-workspace hidden"><div class="chunk-nav"><button class="secondary-btn" id="prevChunkBtn">← Sebelumnya</button><strong id="chunkPosition">Bagian 1 / 1</strong><button class="secondary-btn" id="nextChunkBtn">Berikutnya →</button></div>
+            <div class="chunk-progress"><div id="chunkProgressBar"></div></div><p id="chunkInfo" class="tiny-note"></p>
+            <button class="primary-btn full" id="analyzeChunkBtn">✦ BUAT PROMPT BAGIAN INI</button></div>
+          <p class="tiny-note">Pembagian mengikuti batas baris agar timestamp dan konteks percakapan tidak mudah terpotong.</p></div>
         <div class="button-row">
           <button class="primary-btn" id="buildPromptBtn">✦ BUAT PROMPT ANALISIS</button>
           <button class="secondary-btn" id="clearBtn">BERSIHKAN</button>
@@ -88,7 +97,7 @@
       <div class="result-intro"><p>Tempel hasil analisis AI dalam format JSON untuk menampilkan daftar hook di bawah.</p></div>
       <label for="aiResult">Hasil dari ChatGPT / Claude <span class="optional">JSON</span></label>
       <textarea id="aiResult" rows="7" placeholder='Tempel JSON hasil AI di sini. Contoh format tersedia melalui tombol "Lihat format JSON".'></textarea>
-      <div class="button-row result-input-actions"><button class="primary-btn" id="importBtn">↳ PROSES HASIL AI</button><button class="secondary-btn" id="formatBtn">LIHAT FORMAT JSON</button></div>
+      <div class="button-row result-input-actions"><button class="primary-btn" id="importBtn">↳ TAMBAHKAN HASIL AI</button><button class="secondary-btn" id="formatBtn">LIHAT FORMAT JSON</button></div>
       <div id="formatHelp" class="format-help hidden"><pre>{
   "hooks": [
     {

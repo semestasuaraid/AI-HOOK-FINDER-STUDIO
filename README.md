@@ -1,62 +1,47 @@
-# AI HOOK FINDER STUDIO v1.0
+# AI HOOK FINDER STUDIO v1.2
 
 Aplikasi web statis untuk membantu kreator menganalisis transkrip video panjang dan mengelola kandidat hook.
 
 ## Fitur
 - Input URL YouTube dan metadata video.
-- Tempel transkrip yang memiliki timestamp.
-- Membuat prompt analisis untuk ChatGPT atau Claude.
-- Impor hasil AI dalam JSON.
-- Menampilkan hingga 20 kandidat hook.
-- Skor editorial, timestamp, caption, subtitle, hashtag, dan CTA.
-- Ekspor hasil ke CSV.
+- Tempel transkrip bertimestamp.
+- Long Transcript Processor: pecah transkrip menjadi bagian 8.000, 12.000, atau 16.000 karakter.
+- Navigasi bagian dan pembuatan prompt per bagian untuk ChatGPT atau Claude.
+- Impor hasil AI dalam JSON dan penggabungan kandidat antarbagian.
+- Validasi format timestamp dan urutan waktu mulai/akhir.
+- Filter kandidat hook yang mirip berdasarkan kemiripan teks dan tumpang tindih waktu.
+- Ranking editorial dan pemilihan maksimal 20 hook terbaik.
+- Caption, subtitle, hashtag, CTA, serta ekspor CSV.
 - Penyimpanan lokal browser.
 
+## Sistem ranking editorial
+Skor editorial dihitung secara lokal, bukan prediksi viral:
+- Viral score dari AI: 45%
+- Retention score dari AI: 30%
+- Kelengkapan materi: 15%
+- Timestamp valid: 10%
+
+Ranking Top 20 hanya memasukkan kandidat dengan timestamp yang valid. Periksa kembali timestamp terhadap video asli sebelum mengedit atau memublikasikan.
+
+## Filter kemiripan
+Filter mempertahankan kandidat dengan skor editorial lebih tinggi. Kandidat dianggap mirip jika kemiripan token teks mencapai 72% atau rentang timestamp tumpang tindih minimal 82% dari durasi kandidat yang lebih pendek. Ini adalah heuristik lokal dan hasilnya tetap perlu ditinjau manusia.
+
 ## Batasan penting
-- Aplikasi ini tidak mengunduh video YouTube.
-- Aplikasi ini tidak mengambil transkrip YouTube secara otomatis.
-- Aplikasi ini tidak memanggil ChatGPT atau Claude API.
-- Proses AI dilakukan manual: salin prompt, kirim ke layanan AI, lalu tempel JSON hasilnya.
-- Timestamp dan kutipan perlu diverifikasi terhadap video sumber.
+- Aplikasi tidak mengunduh video YouTube.
+- Aplikasi tidak mengambil transkrip YouTube secara otomatis.
+- Aplikasi tidak memanggil ChatGPT atau Claude API.
+- Proses AI tetap manual: salin prompt, kirim ke layanan AI, lalu tempel JSON hasilnya.
+- Timestamp dan kutipan harus diverifikasi terhadap video sumber.
 - Gunakan konten yang Anda miliki atau yang Anda punya izin untuk olah dan publikasikan.
 
-## Menjalankan lokal
-Buka `index.html` di browser modern. Untuk pengalaman terbaik, gunakan hosting statis seperti GitHub Pages.
-
 ## Deploy GitHub Pages
-1. Buat repository GitHub bernama `AI-HOOK-FINDER-STUDIO`.
-2. Unggah `index.html`, `style.css`, `script.js`, dan `README.md` ke root repository.
-3. Buka Settings > Pages.
-4. Pada Build and deployment, pilih Deploy from a branch.
-5. Pilih branch `main` dan folder `/ (root)`.
-6. Tekan Save dan tunggu deployment.
-7. Buka URL Pages yang ditampilkan GitHub.
+Unggah `index.html`, `style.css`, `script.js`, dan `README.md` langsung ke root repository. Ganti file lama dengan file versi ini, lalu commit perubahan. Pastikan GitHub Pages memakai branch `main` dan folder `/ (root)`.
 
 ## Format JSON hasil AI
-Aplikasi menerima objek:
-```json
-{
-  "hooks": [
-    {
-      "rank": 1,
-      "start": "00:12:35",
-      "end": "00:13:12",
-      "duration": "37 detik",
-      "quote": "Kutipan asli",
-      "hook": "Hook pembuka",
-      "summary": "Ringkasan klip",
-      "reason": "Alasan pemilihan",
-      "viral_score": 9,
-      "retention_score": 8,
-      "title": "Judul",
-      "caption": "Caption",
-      "subtitle": "Subtitle pembuka",
-      "hashtags": ["#Podcast", "#Shorts"],
-      "cta": "Ajakan bertindak"
-    }
-  ]
-}
-```
+Aplikasi menerima objek dengan properti `hooks` berupa array. Setiap hook idealnya berisi:
+`rank`, `start`, `end`, `duration`, `quote`, `hook`, `summary`, `reason`, `viral_score`, `retention_score`, `title`, `caption`, `subtitle`, `hashtags`, dan `cta`.
+
+Contoh timestamp yang diterima: `MM:SS` atau `HH:MM:SS`.
 
 ## Privasi
 Transkrip dan hasil disimpan di localStorage browser pada perangkat yang digunakan. Jangan gunakan perangkat bersama untuk materi sensitif. Hapus data browser jika ingin menghapus salinan lokal.

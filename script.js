@@ -129,7 +129,8 @@ function parseHooks(raw) {
     caption: h.caption || "",
     subtitle: h.subtitle || "",
     hashtags: safeArray(h.hashtags),
-    cta: h.cta || ""
+    cta: h.cta || "",
+    editorial_score: 0
   }));
 }
 function clampScore(n) {
@@ -144,11 +145,11 @@ function renderResults() {
   }
   list.innerHTML = currentHooks.map((h, i) => `
     <article class="hook-card">
-      <div class="hook-top"><span class="rank">#${String(h.rank).padStart(2,"0")} · HOOK</span><span class="score">✦ ${h.viral_score}/10 SCORE</span></div>
+      <div class="hook-top"><span class="rank">#${String(h.rank).padStart(2,"0")} · HOOK</span><span class="score">✦ ${h.editorial_score ?? editorialScore(h)}/10 EDITORIAL</span></div>
       <h3>${escapeHtml(h.hook)}</h3>
       ${h.quote ? `<div class="hook-quote">“${escapeHtml(h.quote)}”</div>` : ""}
       <p class="hook-summary">${escapeHtml(h.summary)}</p>
-      <div class="hook-meta"><span class="meta-pill">IN ${escapeHtml(h.start)}</span><span class="meta-pill">OUT ${escapeHtml(h.end)}</span><span class="meta-pill">${escapeHtml(h.duration)}</span><span class="meta-pill">RETENTION ${h.retention_score}/10</span></div>
+      <div class="hook-meta"><span class="meta-pill">IN ${escapeHtml(h.start)}</span><span class="meta-pill">OUT ${escapeHtml(h.end)}</span><span class="meta-pill">${escapeHtml(h.duration)}</span><span class="meta-pill">RETENTION ${h.retention_score}/10</span><span class="meta-pill">${timestampStatus(h).valid ? "✓ TIME VALID" : "⚠ CHECK TIME"}</span></div>
       <div class="hook-details">
         ${h.reason ? `<p class="detail-line"><b>Alasan:</b> ${escapeHtml(h.reason)}</p>` : ""}
         ${h.title ? `<p class="detail-line"><b>Judul:</b> ${escapeHtml(h.title)}</p>` : ""}
@@ -195,6 +196,102 @@ function importResults() {
     saveState();
     toast(`${added} hook baru ditambahkan; total ${currentHooks.length}.`);
   } catch (err) { toast(err.message); }
+}
+
+function parseTimestamp(value) {
+  const text = String(value ?? "").trim();
+  if (!text || /perlu verifikasi|unknown|n\/a/i.test(text)) return null;
+  const parts = text.split(":");
+  if (parts.length !== 2 && parts.length !== 3) return null;
+  if (!parts.every(p => /^\d+$/.test(p))) return null;
+  const nums = parts.map(Number);
+  let seconds;
+  if (parts.length === 2) {
+    if (nums[1] >= 60) return null;
+    seconds = nums[0] * 60 + nums[1];
+  } else {
+    if (nums[1] >= 60 || nums[2] >= 60) return null;
+    seconds = nums[0] * 3600 + nums[1] * 60 + nums[2];
+  }
+  return Number.isSafeInteger(seconds) ? seconds : null;
+}
+function timestampStatus(h) {
+  const start = parseTimestamp(h.start);
+  const end = parseTimestamp(h.end);
+  if (start === null || end === null) return {valid:false, reason:"Format timestamp tidak valid"};
+  if (end <= start) return {valid:false, reason:"Waktu akhir harus setelah waktu mulai"};
+  return {valid:true, reason:"Timestamp valid", start, end};
+}
+function validateTimestamps(showToast = true) {
+  if (!currentHooks.length) return toast("Belum ada hook untuk divalidasi.");
+  const valid = currentHooks.filter(h => timestampStatus(h).valid).length;
+  const invalid = currentHooks.length - valid;
+  $("qualityStatus").textContent = `Validasi timestamp: ${valid} valid · ${invalid} perlu diperbaiki. Kandidat tidak dihapus otomatis.`;
+  renderResults();
+  if (showToast) toast(`${valid} timestamp valid; ${invalid} perlu diperiksa.`);
+}
+function normalizeForSimilarity(h) {
+  return `${h.hook || ""} ${h.quote || ""} ${h.summary || ""}`
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function tokenSimilarity(a, b) {
+  const A = new Set(a.split(" ").filter(t => t.length > 2));
+  const B = new Set(b.split(" ").filter(t => t.length > 2));
+  if (!A.size || !B.size) return 0;
+  let intersection = 0;
+  for (const t of A) if (B.has(t)) intersection++;
+  return intersection / (A.size + B.size - intersection);
+}
+function intervalSimilarity(a, b) {
+  const A = timestampStatus(a), B = timestampStatus(b);
+  if (!A.valid || !B.valid) return 0;
+  const overlap = Math.max(0, Math.min(A.end,B.end)-Math.max(A.start,B.start));
+  const shorter = Math.min(A.end-A.start,B.end-B.start);
+  return shorter > 0 ? overlap / shorter : 0;
+}
+function editorialScore(h) {
+  const viral = clampScore(h.viral_score);
+  const retention = clampScore(h.retention_score);
+  const fields = [h.hook,h.quote,h.summary,h.caption,h.subtitle,h.cta].filter(v => String(v||"").trim()).length;
+  const completeness = fields / 6 * 10;
+  const timestampBonus = timestampStatus(h).valid ? 10 : 0;
+  return Number((viral * 0.45 + retention * 0.30 + completeness * 0.15 + timestampBonus * 0.10).toFixed(2));
+}
+function filterSimilarHooks() {
+  if (!currentHooks.length) return toast("Belum ada hook untuk difilter.");
+  const sorted = [...currentHooks].sort((a,b)=>editorialScore(b)-editorialScore(a));
+  const kept = [];
+  let removed = 0;
+  for (const candidate of sorted) {
+    const text = normalizeForSimilarity(candidate);
+    const duplicate = kept.some(existing => {
+      const textScore = tokenSimilarity(text, normalizeForSimilarity(existing));
+      const timeScore = intervalSimilarity(candidate, existing);
+      return textScore >= 0.72 || timeScore >= 0.82;
+    });
+    if (duplicate) removed++;
+    else kept.push(candidate);
+  }
+  currentHooks = kept;
+  currentHooks.sort((a,b)=>editorialScore(b)-editorialScore(a));
+  currentHooks = currentHooks.map((h,i)=>({...h,rank:i+1,editorial_score:editorialScore(h)}));
+  renderResults(); updateStats(); saveState();
+  $("qualityStatus").textContent = `Filter kemiripan selesai: ${removed} kandidat mirip dihapus · ${currentHooks.length} kandidat dipertahankan. Ambang kemiripan teks 72% atau tumpang tindih timestamp 82%.`;
+  toast(`${removed} hook mirip dihapus.`);
+}
+function rankTop20() {
+  if (!currentHooks.length) return toast("Belum ada hook untuk diperingkat.");
+  const validHooks = currentHooks.filter(h=>timestampStatus(h).valid);
+  const invalidCount = currentHooks.length - validHooks.length;
+  validHooks.sort((a,b)=>editorialScore(b)-editorialScore(a));
+  currentHooks = validHooks.slice(0,20).map((h,i)=>({...h,rank:i+1,editorial_score:editorialScore(h)}));
+  renderResults(); updateStats(); saveState();
+  $("qualityStatus").textContent = `Ranking selesai: ${currentHooks.length} hook terbaik ditampilkan. ${invalidCount} kandidat dengan timestamp tidak valid tidak dimasukkan. Skor editorial = viral 45% + retensi 30% + kelengkapan 15% + timestamp valid 10%.`;
+  toast(`Top ${currentHooks.length} hook berhasil diperingkat.`);
 }
 function csvCell(value) {
   return `"${String(value ?? "").replace(/"/g,'""')}"`;
@@ -253,6 +350,9 @@ $("analyzeChunkBtn").addEventListener("click",buildChunkPrompt);
 $("copyPromptBtn").addEventListener("click",()=>copyText(currentPrompt));
 $("openAiBtn").addEventListener("click",openAI);
 $("importBtn").addEventListener("click",importResults);
+$("validateTimestampsBtn").addEventListener("click",()=>validateTimestamps());
+$("filterSimilarBtn").addEventListener("click",filterSimilarHooks);
+$("rankTopBtn").addEventListener("click",rankTop20);
 $("exportBtn").addEventListener("click",exportCSV);
 $("sampleBtn").addEventListener("click",showSample);
 $("formatBtn").addEventListener("click",()=>$("formatHelp").classList.toggle("hidden"));

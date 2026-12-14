@@ -13,7 +13,7 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="AI Hook Finder Studio">
       <span class="brand-mark">H</span>
-      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.0 BETA</i></small></span>
+      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.2 BETA</i></small></span>
     </a>
     <div class="top-actions">
       <span class="status-dot">LOCAL MODE</span>
@@ -51,7 +51,7 @@
 [00:02:18] Ini yang membuat saya terkejut..."></textarea>
         <div class="text-meta"><span id="charCount">0 karakter</span><span id="lineCount">0 baris</span></div>
         <div class="chunk-tool">
-          <div class="chunk-head"><div><b>LONG TRANSCRIPT PROCESSOR</b><small>Pecah transkrip panjang menjadi bagian yang mudah dianalisis AI.</small></div><span class="chunk-badge">v1.1</span></div>
+          <div class="chunk-head"><div><b>LONG TRANSCRIPT PROCESSOR</b><small>Pecah transkrip panjang menjadi bagian yang mudah dianalisis AI.</small></div><span class="chunk-badge">v1.2</span></div>
           <div class="chunk-controls"><label for="chunkSize">Ukuran tiap bagian</label>
             <select id="chunkSize"><option value="8000">8.000 karakter · lebih ringan</option><option value="12000" selected>12.000 karakter · seimbang</option><option value="16000">16.000 karakter · lebih banyak konteks</option></select>
             <button class="secondary-btn" id="splitBtn">✂ BAGI TRANSKRIP</button></div>
@@ -95,6 +95,15 @@
     <section class="panel result-panel">
       <div class="section-heading result-heading"><div><span class="step">05</span><h2>Hook results</h2></div><div class="result-actions"><button class="secondary-btn" id="sampleBtn">COBA DATA DEMO</button><button class="secondary-btn" id="exportBtn" disabled>↓ EXPORT CSV</button></div></div>
       <div class="result-intro"><p>Tempel hasil analisis AI dalam format JSON untuk menampilkan daftar hook di bawah.</p></div>
+      <div class="v12-tools">
+        <div class="v12-tool-heading"><b>SMART HOOK QUALITY CONTROL</b><span class="chunk-badge">v1.2</span></div>
+        <div class="v12-tool-buttons">
+          <button class="secondary-btn" id="validateTimestampsBtn">✓ VALIDASI TIMESTAMP</button>
+          <button class="secondary-btn" id="filterSimilarBtn">◇ FILTER HOOK MIRIP</button>
+          <button class="primary-btn" id="rankTopBtn">✦ RANKING TOP 20</button>
+        </div>
+        <p id="qualityStatus" class="tiny-note">Impor hasil AI, lalu jalankan validasi, filter kemiripan, dan ranking.</p>
+      </div>
       <label for="aiResult">Hasil dari ChatGPT / Claude <span class="optional">JSON</span></label>
       <textarea id="aiResult" rows="7" placeholder='Tempel JSON hasil AI di sini. Contoh format tersedia melalui tombol "Lihat format JSON".'></textarea>
       <div class="button-row result-input-actions"><button class="primary-btn" id="importBtn">↳ TAMBAHKAN HASIL AI</button><button class="secondary-btn" id="formatBtn">LIHAT FORMAT JSON</button></div>
@@ -123,7 +132,7 @@
         <div class="empty-state"><div class="empty-icon">✧</div><h3>Belum ada hook ditemukan</h3><p>Masukkan transkrip, buat prompt AI, lalu impor hasil JSON untuk melihat kandidat hook.</p></div>
       </div>
     </section>
-    <footer><span>AI HOOK FINDER STUDIO · BETA 1.0</span><span>Built for creators · Android friendly</span></footer>
+    <footer><span>AI HOOK FINDER STUDIO · BETA 1.2</span><span>Built for creators · Android friendly</span></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>

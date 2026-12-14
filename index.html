@@ -13,7 +13,7 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="AI Hook Finder Studio">
       <span class="brand-mark">H</span>
-      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.4 BETA</i></small></span>
+      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.5 BETA</i></small></span>
     </a>
     <div class="top-actions">
       <span class="status-dot">LOCAL MODE</span>
@@ -159,8 +159,22 @@
         </div>
         <div class="v14-prompt"><div class="v13-heading"><b>PROMPT WORKSPACE</b><button class="secondary-btn" id="copyV14PromptBtn" disabled>SALIN PROMPT</button></div><textarea id="v14PromptOutput" rows="8" placeholder="Prompt optimasi akan tampil di sini..."></textarea><p class="tiny-note">Salin prompt, buka ChatGPT atau Claude, lalu tempel untuk mendapatkan hasil AI.</p></div>
       </section>
+      <section class="v15-tools">
+        <div class="v13-heading"><b>AI CLIPPER AUTOMATION ENGINE</b><span class="chunk-badge">v1.5</span></div>
+        <p class="tiny-note">Otomasi berbasis transkrip dan hasil analisis. Aplikasi tidak mengunduh atau memotong video secara otomatis; keputusan klip tetap diverifikasi dari video asli.</p>
+        <div class="v15-grid">
+          <article class="v15-card"><h3>01 · YOUTUBE TRANSCRIPT ASSISTANT</h3><p class="tiny-note">Buat prompt untuk menyiapkan transkrip dan meminta AI mengembalikan kandidat dalam format JSON aplikasi.</p><button class="secondary-btn full" id="transcriptAssistBtn">BUAT PROMPT TRANSKRIP</button></article>
+          <article class="v15-card"><h3>02 · SMART TIMESTAMP ANALYZER</h3><p class="tiny-note">Periksa timestamp transkrip dan rentang kandidat klip.</p><button class="secondary-btn full" id="timestampAuditBtn">ANALISIS TIMESTAMP</button><div id="timestampAuditOutput" class="v15-output">Belum dianalisis.</div></article>
+          <article class="v15-card"><h3>03 · AUTOMATIC CLIP SELECTION</h3><label for="clipSelectCount">Jumlah kandidat pilihan</label><select id="clipSelectCount"><option>5</option><option>10</option><option selected>20</option></select><p class="tiny-note">Penyaringan lokal dari kandidat yang sudah diimpor, bukan pemindaian video.</p><button class="secondary-btn full" id="autoSelectBtn">PILIH KANDIDAT TERBAIK</button><div id="autoSelectOutput" class="v15-output">Belum ada seleksi.</div></article>
+          <article class="v15-card"><h3>04 · DUPLICATE & CONTEXT DETECTION</h3><p class="tiny-note">Cari kemiripan antar kandidat dan tanda bahwa potongan mungkin kehilangan konteks.</p><button class="secondary-btn full" id="contextAuditBtn">PERIKSA DUPLIKAT & KONTEKS</button><div id="contextAuditOutput" class="v15-output">Belum diperiksa.</div></article>
+          <article class="v15-card"><h3>05 · AI CLIPPER MASTER PROMPT</h3><p class="tiny-note">Susun instruksi lengkap untuk analisis transkrip per bagian menggunakan ChatGPT atau Claude.</p><button class="secondary-btn full" id="masterPromptBtn">BUAT MASTER PROMPT</button></article>
+          <article class="v15-card"><h3>06 · 20-CLIP PRODUCTION PACK</h3><p class="tiny-note">Ekspor pilihan teratas beserta timestamp, kutipan, caption, hashtag, dan arahan CapCut.</p><button class="secondary-btn full" id="productionPackBtn">EXPORT PRODUCTION PACK</button></article>
+          <article class="v15-card"><h3>07 · CAPCUT WORKFLOW EXPORT</h3><p class="tiny-note">Buat checklist editing untuk setiap klip. File brief dapat dibuka di HP saat mengedit di CapCut.</p><button class="secondary-btn full" id="capcutExportBtn">EXPORT CAPCUT WORKFLOW</button></article>
+        </div>
+        <div class="v14-prompt"><div class="v13-heading"><b>V1.5 ANALYSIS REPORT</b><button class="secondary-btn" id="copyV15ReportBtn" disabled>SALIN LAPORAN</button></div><textarea id="v15ReportOutput" rows="8" placeholder="Laporan audit, seleksi, atau prompt v1.5 akan muncul di sini..."></textarea></div>
+      </section>
     </section>
-    <footer><span>AI HOOK FINDER STUDIO · BETA 1.4</span><span>Built for creators · Android friendly</span></footer>
+    <footer><span>AI HOOK FINDER STUDIO · BETA 1.5</span><span>Built for creators · Android friendly</span></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>

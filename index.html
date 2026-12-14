@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090914">
+  <meta name="description" content="AI Hook Finder Studio — temukan momen terbaik dari transkrip video panjang.">
+  <title>AI HOOK FINDER STUDIO</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="AI Hook Finder Studio">
+      <span class="brand-mark">H</span>
+      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.0 BETA</i></small></span>
+    </a>
+    <div class="top-actions">
+      <span class="status-dot">LOCAL MODE</span>
+      <button class="icon-btn" id="languageBtn" title="Toggle language">ID / EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow"><span class="spark">✦</span> LONG VIDEO INTELLIGENCE</div>
+      <h1>Ubah video panjang<br><span>jadi momen terbaik.</span></h1>
+      <p class="hero-copy">Temukan 10–20 kandidat hook, timestamp, caption, subtitle, hashtag, dan CTA dengan bantuan ChatGPT atau Claude.</p>
+      <div class="hero-tags"><span>✦ 20 HOOKS</span><span>◷ TIMESTAMP</span><span>↗ VIRAL SCORE</span><span>▤ EXPORT CSV</span></div>
+    </section>
+
+    <section class="workflow-grid">
+      <article class="panel input-panel">
+        <div class="section-heading"><div><span class="step">01</span><h2>Sumber video</h2></div><span class="mini-label">VIDEO SOURCE</span></div>
+        <label for="videoUrl">Link YouTube <span class="optional">opsional</span></label>
+        <div class="input-with-button">
+          <input id="videoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="url">
+          <button class="secondary-btn" id="openYoutubeBtn">BUKA ↗</button>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="videoTitle">Judul video</label><input id="videoTitle" type="text" placeholder="Contoh: Podcast episode 01"></div>
+          <div class="field"><label for="videoDuration">Durasi sumber</label>
+            <select id="videoDuration"><option>1 jam</option><option selected>1–2 jam</option><option>2–3 jam</option><option>Lebih dari 3 jam</option></select>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="section-heading compact"><div><span class="step">02</span><h2>Masukkan transkrip</h2></div><span class="mini-label">WITH TIMESTAMPS</span></div>
+        <p class="helper">Tempel transkrip YouTube yang memiliki timestamp. Contoh format: <code>[00:12:35] Isi percakapan...</code></p>
+        <textarea id="transcript" rows="12" placeholder="[00:00:12] Selamat datang di podcast hari ini...
+[00:01:05] Ada satu hal yang jarang orang tahu...
+[00:02:18] Ini yang membuat saya terkejut..."></textarea>
+        <div class="text-meta"><span id="charCount">0 karakter</span><span id="lineCount">0 baris</span></div>
+        <div class="button-row">
+          <button class="primary-btn" id="buildPromptBtn">✦ BUAT PROMPT ANALISIS</button>
+          <button class="secondary-btn" id="clearBtn">BERSIHKAN</button>
+        </div>
+        <div class="notice"><strong>ⓘ Catatan:</strong> GitHub Pages tidak mengambil transkrip YouTube secara langsung. Ambil transkrip dari YouTube jika tersedia, lalu tempel di sini. Gunakan video yang Anda miliki atau berizin untuk diolah.</div>
+      </article>
+
+      <aside class="side-column">
+        <article class="panel ai-panel">
+          <div class="section-heading"><div><span class="step">03</span><h2>AI assistant</h2></div><span class="mini-label">MANUAL MODE</span></div>
+          <p class="helper">Pilih AI untuk membuka chat dan kirim prompt analisis yang dibuat aplikasi.</p>
+          <div class="ai-choice">
+            <button class="ai-card selected" data-ai="chatgpt"><span class="ai-icon chatgpt">✳</span><span><b>ChatGPT</b><small>Free / Manual</small></span><span class="check">✓</span></button>
+            <button class="ai-card" data-ai="claude"><span class="ai-icon claude">✺</span><span><b>Claude</b><small>Free / Manual</small></span><span class="check">✓</span></button>
+          </div>
+          <button class="secondary-btn full" id="copyPromptBtn" disabled>▣ SALIN PROMPT</button>
+          <button class="primary-btn full" id="openAiBtn" disabled>BUKA CHAT AI ↗</button>
+          <p class="tiny-note">Anda tetap perlu menempelkan prompt dan transkrip di ChatGPT/Claude, lalu menyalin hasilnya kembali ke aplikasi.</p>
+        </article>
+
+        <article class="panel stats-panel">
+          <div class="section-heading"><div><span class="step">04</span><h2>Analisis</h2></div><span class="mini-label">OVERVIEW</span></div>
+          <div class="stats">
+            <div class="stat"><strong id="hookTotal">0</strong><span>HOOKS</span></div>
+            <div class="stat"><strong id="avgScore">—</strong><span>AVG. SCORE</span></div>
+            <div class="stat"><strong id="topScore">—</strong><span>TOP SCORE</span></div>
+          </div>
+          <div class="progress-track"><div id="progressBar"></div></div>
+          <p class="tiny-note" id="analysisStatus">Belum ada hasil. Mulai dengan membuat prompt.</p>
+        </article>
+      </aside>
+    </section>
+
+    <section class="panel result-panel">
+      <div class="section-heading result-heading"><div><span class="step">05</span><h2>Hook results</h2></div><div class="result-actions"><button class="secondary-btn" id="sampleBtn">COBA DATA DEMO</button><button class="secondary-btn" id="exportBtn" disabled>↓ EXPORT CSV</button></div></div>
+      <div class="result-intro"><p>Tempel hasil analisis AI dalam format JSON untuk menampilkan daftar hook di bawah.</p></div>
+      <label for="aiResult">Hasil dari ChatGPT / Claude <span class="optional">JSON</span></label>
+      <textarea id="aiResult" rows="7" placeholder='Tempel JSON hasil AI di sini. Contoh format tersedia melalui tombol "Lihat format JSON".'></textarea>
+      <div class="button-row result-input-actions"><button class="primary-btn" id="importBtn">↳ PROSES HASIL AI</button><button class="secondary-btn" id="formatBtn">LIHAT FORMAT JSON</button></div>
+      <div id="formatHelp" class="format-help hidden"><pre>{
+  "hooks": [
+    {
+      "rank": 1,
+      "start": "00:12:35",
+      "end": "00:13:12",
+      "duration": "37 detik",
+      "quote": "Kutipan asli dari video",
+      "hook": "Kalimat pembuka yang kuat",
+      "summary": "Ringkasan isi klip",
+      "reason": "Mengapa momen ini menarik",
+      "viral_score": 9,
+      "retention_score": 8,
+      "title": "Judul klip",
+      "caption": "Caption singkat",
+      "subtitle": "Teks subtitle/pembuka",
+      "hashtags": ["#Podcast", "#Shorts"],
+      "cta": "Tonton sampai akhir!"
+    }
+  ]
+}</pre></div>
+      <div id="resultsList" class="results-list">
+        <div class="empty-state"><div class="empty-icon">✧</div><h3>Belum ada hook ditemukan</h3><p>Masukkan transkrip, buat prompt AI, lalu impor hasil JSON untuk melihat kandidat hook.</p></div>
+      </div>
+    </section>
+    <footer><span>AI HOOK FINDER STUDIO · BETA 1.0</span><span>Built for creators · Android friendly</span></footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>

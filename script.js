@@ -77,12 +77,82 @@ function buildPrompt() {
   }
   const title = $("videoTitle").value.trim() || "Tidak diberikan";
   const duration = $("videoDuration").value;
-  currentPrompt = `Bertindaklah sebagai senior short-form video editor, viral content researcher, dan transcript analyst.\n\nTUGAS: Analisis transkrip video panjang berikut dan temukan tepat 20 kandidat klip terbaik untuk Reels, TikTok, dan YouTube Shorts.\n\nMETADATA:\nJudul: ${title}\nDurasi sumber: ${duration}\nBahasa output: Bahasa Indonesia + English bila relevan.\n\nKRITERIA:\n- Prioritaskan momen dengan curiosity gap, kejutan, konflik, humor, emosi, insight praktis, atau cerita kuat.\n- Pilih klip yang dapat dipahami secara mandiri.\n- Durasi ideal 20–60 detik; jangan memaksakan jika konteks membutuhkan sedikit lebih panjang.\n- Awal klip harus masuk langsung ke inti; jangan memotong kalimat sehingga maknanya berubah.\n- Kutipan harus benar-benar berasal dari transkrip. Jangan mengarang ucapan.\n- Gunakan timestamp yang tersedia. Jika tidak ada timestamp akhir yang jelas, estimasikan secara hati-hati dan beri catatan perlu verifikasi.\n- Hindari 20 klip yang mengulang momen atau gagasan yang sama.\n- Jangan menyatakan skor sebagai prediksi pasti viral. Nilai hanya daya tarik editorial.\n\nKELUARAN:\nBalas HANYA JSON valid tanpa markdown fence dengan struktur:\n{\n  "hooks": [\n    {\n      "rank": 1,\n      "start": "00:12:35",\n      "end": "00:13:12",\n      "duration": "37 detik",\n      "quote": "Kutipan asli dari transkrip",\n      "hook": "Kalimat pembuka / on-screen hook",\n      "summary": "Ringkasan isi klip",\n      "reason": "Alasan momen ini layak dipilih",\n      "viral_score": 9,\n      "retention_score": 8,\n      "title": "Judul klip",\n      "caption": "Caption singkat dengan hook",\n      "subtitle": "Teks subtitle pembuka 1–3 baris",\n      "hashtags": ["#Podcast", "#Shorts", "#Reels"],\n      "cta": "Ajakan bertindak yang relevan"\n    }\n  ]\n}\n\nSertakan maksimal 5 objek dalam array hooks untuk bagian ini. Skor 1–10. Jangan mengarang momen. Gunakan timestamp asli. Ini bagian ${transcriptChunks.length ? ` ${activeChunkIndex+1} dari ${transcriptChunks.length}` : "seluruh transkrip"}. Kandidat dari semua bagian akan digabung dan diperingkat ulang.\n\nTRANSKRIP:\n${transcript}`;
+  const platform = $("targetPlatform").value;
+  const audience = $("targetAudience").value.trim() || "Penonton umum";
+  const niche = $("contentNiche").value.trim() || "Analisis berdasarkan isi transkrip";
+  const clipLength = $("clipLength").value;
+  const language = $("outputLanguage").value;
+  const editStyle = $("editStyle").value;
+  const partLabel = transcriptChunks.length ? `bagian ${activeChunkIndex + 1} dari ${transcriptChunks.length}` : "seluruh transkrip";
+  currentPrompt = `Bertindaklah sebagai senior short-form video editor, viral content researcher, audience-retention analyst, dan transcript analyst.
+
+TUGAS: Analisis transkrip video panjang berikut. Temukan 3–5 kandidat klip terkuat untuk BAGIAN TRANSKRIP INI. Jangan memaksakan jumlah jika bukti tidak cukup. Kandidat dari seluruh bagian akan digabung dan diperingkat ulang.
+
+METADATA:
+Judul: ${title}
+Durasi sumber: ${duration}
+Platform target: ${platform}
+Target audiens: ${audience}
+Niche/topik: ${niche}
+Durasi klip target: ${clipLength}
+Bahasa output: ${language}
+Gaya editing: ${editStyle}
+
+KRITERIA EDITORIAL:
+- Prioritaskan curiosity gap, kejutan, konflik, humor, emosi, insight praktis, atau storytelling.
+- Pilih klip yang dapat dipahami secara mandiri dan punya awal yang langsung menarik.
+- Sesuaikan durasi dengan target ${clipLength}; utamakan konteks utuh daripada memotong paksa.
+- Jangan memotong kalimat sehingga makna pembicara berubah.
+- Kutipan harus benar-benar berasal dari transkrip. Jangan mengarang ucapan, visual, atau fakta.
+- Gunakan timestamp yang tersedia. Jika timestamp akhir perlu estimasi, beri catatan verifikasi.
+- Hindari kandidat yang mengulang momen atau gagasan yang sama.
+- Klasifikasikan jenis momen: curiosity, surprise, conflict, humor, emotion, insight, atau story.
+- Berikan catatan editing praktis: titik masuk, jeda yang dapat dipangkas, teks layar, dan pacing.
+- B-roll hanya saran opsional. Jangan mengklaim B-roll tersebut ada di video.
+- Jelaskan konteks yang dibutuhkan editor dan risiko jika klip dipotong tanpa konteks.
+- Skor 1–10 adalah penilaian editorial, bukan prediksi pasti viral.
+
+KELUARAN:
+Balas HANYA JSON valid tanpa markdown fence dengan struktur:
+{
+  "hooks": [
+    {
+      "rank": 1,
+      "start": "00:12:35",
+      "end": "00:13:12",
+      "duration": "37 detik",
+      "quote": "Kutipan asli dari transkrip",
+      "hook": "Kalimat pembuka / on-screen hook",
+      "summary": "Ringkasan isi klip",
+      "reason": "Alasan momen ini layak dipilih",
+      "viral_score": 9,
+      "retention_score": 8,
+      "title": "Judul klip",
+      "caption": "Caption singkat dengan hook",
+      "subtitle": "Teks subtitle pembuka 1–3 baris",
+      "hashtags": ["#Podcast", "#Shorts", "#Reels"],
+      "cta": "Ajakan bertindak yang relevan",
+      "moment_type": "curiosity / surprise / conflict / humor / emotion / insight / story",
+      "emotional_trigger": "Pemicu emosi atau rasa penasaran",
+      "opening_visual": "Saran visual pembuka yang sesuai sumber",
+      "edit_notes": "Catatan pemotongan, jeda, subtitle, dan pacing",
+      "broll_suggestion": "B-roll opsional atau tulis tidak diperlukan",
+      "source_context": "Konteks yang harus dipahami editor",
+      "risk_note": "Risiko konteks atau timestamp yang perlu diverifikasi",
+      "platform_fit": "Alasan kecocokan dengan platform target"
+    }
+  ]
+}
+
+Sertakan maksimal 5 objek untuk ${partLabel}. Gunakan timestamp dari transkrip. Kandidat dari semua bagian akan digabung dan diperingkat ulang. Jangan membuat 20 kandidat dari satu bagian secara paksa.
+
+TRANSKRIP:
+${transcript}`;
   $("copyPromptBtn").disabled = false;
   $("openAiBtn").disabled = false;
-  $("analysisStatus").textContent = "Prompt siap. Salin prompt lalu kirim ke AI pilihan Anda.";
+  $("analysisStatus").textContent = "Prompt Clip Intelligence siap. Salin prompt lalu kirim ke ChatGPT atau Claude.";
   $("progressBar").style.width = "25%";
-  toast("Prompt analisis berhasil dibuat.");
+  toast("Prompt Clip Intelligence berhasil dibuat.");
 }
 async function copyText(text) {
   try {
@@ -130,6 +200,14 @@ function parseHooks(raw) {
     subtitle: h.subtitle || "",
     hashtags: safeArray(h.hashtags),
     cta: h.cta || "",
+    moment_type: h.moment_type || h.momentType || "",
+    emotional_trigger: h.emotional_trigger || h.emotionalTrigger || "",
+    opening_visual: h.opening_visual || h.openingVisual || "",
+    edit_notes: h.edit_notes || h.editNotes || "",
+    broll_suggestion: h.broll_suggestion || h.brollSuggestion || "",
+    source_context: h.source_context || h.sourceContext || "",
+    risk_note: h.risk_note || h.riskNote || "",
+    platform_fit: h.platform_fit || h.platformFit || "",
     editorial_score: 0
   }));
 }
@@ -156,6 +234,14 @@ function renderResults() {
         ${h.caption ? `<p class="detail-line"><b>Caption:</b> ${escapeHtml(h.caption)}</p>` : ""}
         ${h.subtitle ? `<p class="detail-line"><b>Subtitle:</b> ${escapeHtml(h.subtitle)}</p>` : ""}
         ${h.cta ? `<p class="detail-line"><b>CTA:</b> ${escapeHtml(h.cta)}</p>` : ""}
+        ${h.moment_type ? `<p class="detail-line"><b>Jenis momen:</b> ${escapeHtml(h.moment_type)}</p>` : ""}
+        ${h.emotional_trigger ? `<p class="detail-line"><b>Emotional trigger:</b> ${escapeHtml(h.emotional_trigger)}</p>` : ""}
+        ${h.opening_visual ? `<p class="detail-line"><b>Visual pembuka:</b> ${escapeHtml(h.opening_visual)}</p>` : ""}
+        ${h.edit_notes ? `<p class="detail-line"><b>Catatan editing:</b> ${escapeHtml(h.edit_notes)}</p>` : ""}
+        ${h.broll_suggestion ? `<p class="detail-line"><b>B-roll:</b> ${escapeHtml(h.broll_suggestion)}</p>` : ""}
+        ${h.source_context ? `<p class="detail-line"><b>Konteks:</b> ${escapeHtml(h.source_context)}</p>` : ""}
+        ${h.risk_note ? `<p class="detail-line"><b>Perlu diperiksa:</b> ${escapeHtml(h.risk_note)}</p>` : ""}
+        ${h.platform_fit ? `<p class="detail-line"><b>Platform fit:</b> ${escapeHtml(h.platform_fit)}</p>` : ""}
         ${h.hashtags.length ? `<div class="tag-list">${h.hashtags.map(t=>`<span class="tag">${escapeHtml(t.startsWith("#")?t:"#"+t)}</span>`).join("")}</div>` : ""}
       </div>
       <div class="hook-actions"><button class="secondary-btn" data-copy="${i}">▣ SALIN KLIP</button><button class="secondary-btn" data-copy-caption="${i}">SALIN CAPTION</button></div>
@@ -177,6 +263,7 @@ function updateStats() {
   $("topScore").textContent = scores.length ? Math.max(...scores) : "—";
   $("progressBar").style.width = `${Math.min(100,total/20*100)}%`;
   $("exportBtn").disabled = total === 0;
+  if ($("exportTxtBtn")) $("exportTxtBtn").disabled = total === 0;
   $("analysisStatus").textContent = total ? `${total} kandidat hook berhasil dimuat.` : "Belum ada hasil.";
 }
 function importResults() {
@@ -298,8 +385,8 @@ function csvCell(value) {
 }
 function exportCSV() {
   if (!currentHooks.length) return;
-  const headers = ["Rank","Start","End","Duration","Hook","Quote","Summary","Reason","Viral Score","Retention Score","Title","Caption","Subtitle","Hashtags","CTA"];
-  const rows = currentHooks.map(h=>[h.rank,h.start,h.end,h.duration,h.hook,h.quote,h.summary,h.reason,h.viral_score,h.retention_score,h.title,h.caption,h.subtitle,h.hashtags.join(" "),h.cta]);
+  const headers = ["Rank","Start","End","Duration","Hook","Quote","Summary","Reason","Viral Score","Retention Score","Editorial Score","Title","Caption","Subtitle","Hashtags","CTA","Moment Type","Emotional Trigger","Opening Visual","Edit Notes","B-roll","Source Context","Risk Note","Platform Fit"];
+  const rows = currentHooks.map(h=>[h.rank,h.start,h.end,h.duration,h.hook,h.quote,h.summary,h.reason,h.viral_score,h.retention_score,h.editorial_score ?? editorialScore(h),h.title,h.caption,h.subtitle,h.hashtags.join(" "),h.cta,h.moment_type,h.emotional_trigger,h.opening_visual,h.edit_notes,h.broll_suggestion,h.source_context,h.risk_note,h.platform_fit]);
   const csv = "\uFEFF" + [headers,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");
   const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
   const url = URL.createObjectURL(blob);
@@ -308,11 +395,72 @@ function exportCSV() {
   URL.revokeObjectURL(url);
   toast("CSV berhasil diekspor.");
 }
+
+function projectData() {
+  return {
+    app: "AI HOOK FINDER STUDIO", version: "1.3",
+    settings: {
+      videoUrl: $("videoUrl").value, videoTitle: $("videoTitle").value, videoDuration: $("videoDuration").value,
+      targetPlatform: $("targetPlatform").value, targetAudience: $("targetAudience").value,
+      contentNiche: $("contentNiche").value, clipLength: $("clipLength").value,
+      outputLanguage: $("outputLanguage").value, editStyle: $("editStyle").value
+    },
+    transcript: $("transcript").value, aiResult: $("aiResult").value,
+    hooks: currentHooks, chunks: transcriptChunks, activeChunkIndex
+  };
+}
+function downloadBlob(filename, content, type) {
+  const blob = new Blob([content], {type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function exportProject() {
+  const data = projectData();
+  downloadBlob("ahfs-project-v1.3.json", JSON.stringify(data, null, 2), "application/json;charset=utf-8");
+  $("projectStatus").textContent = "Cadangan proyek JSON berhasil dibuat. Simpan file ini di perangkat atau Drive.";
+  toast("Proyek berhasil diekspor.");
+}
+function importProjectFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(String(reader.result || "{}"));
+      if (data.app !== "AI HOOK FINDER STUDIO" || !data.settings) throw new Error("File bukan proyek AI HOOK FINDER STUDIO.");
+      const st = data.settings;
+      for (const id of ["videoUrl","videoTitle","videoDuration","targetPlatform","targetAudience","contentNiche","clipLength","outputLanguage","editStyle"]) {
+        if (st[id] !== undefined && $(id)) $(id).value = st[id];
+      }
+      $("transcript").value = data.transcript || "";
+      $("aiResult").value = data.aiResult || "";
+      currentHooks = Array.isArray(data.hooks) ? data.hooks : [];
+      transcriptChunks = Array.isArray(data.chunks) ? data.chunks : [];
+      activeChunkIndex = Math.min(Number(data.activeChunkIndex)||0, Math.max(0, transcriptChunks.length-1));
+      renderChunkWorkspace(); renderResults(); updateStats(); updateTextMeta(); saveState();
+      $("projectStatus").textContent = `Proyek v${data.version || "lama"} berhasil dibuka. ${currentHooks.length} kandidat dimuat.`;
+      toast("Proyek berhasil dibuka.");
+    } catch (err) { toast(err.message || "File proyek tidak dapat dibaca."); }
+  };
+  reader.readAsText(file);
+}
+function exportClipBrief() {
+  if (!currentHooks.length) return toast("Belum ada hook untuk diekspor.");
+  const lines = ["AI HOOK FINDER STUDIO — CLIP BRIEF v1.3", `Judul: ${$("videoTitle").value || "—"}`, `Platform: ${$("targetPlatform").value}`, `Audiens: ${$("targetAudience").value}`, `Niche: ${$("contentNiche").value || "—"}`, ""];
+  currentHooks.forEach((h,i) => {
+    lines.push(`${i+1}. ${h.hook}`, `Timestamp: ${h.start} → ${h.end} (${h.duration})`, `Skor editorial: ${h.editorial_score ?? editorialScore(h)}/10 | Viral: ${h.viral_score}/10 | Retensi: ${h.retention_score}/10`, `Jenis momen: ${h.moment_type || "—"}`, `Kutipan: ${h.quote || "—"}`, `Ringkasan: ${h.summary || "—"}`, `Caption: ${h.caption || "—"}`, `Subtitle: ${h.subtitle || "—"}`, `Hashtag: ${(h.hashtags||[]).join(" ")}`, `CTA: ${h.cta || "—"}`, `Visual pembuka: ${h.opening_visual || "—"}`, `Catatan editing: ${h.edit_notes || "—"}`, `B-roll: ${h.broll_suggestion || "—"}`, `Konteks: ${h.source_context || "—"}`, `Risiko: ${h.risk_note || "—"}`, "----------------------------------------");
+  });
+  downloadBlob("ahfs-clip-brief-v1.3.txt", lines.join("\n"), "text/plain;charset=utf-8");
+  toast("Clip brief TXT berhasil diekspor.");
+}
+
 function saveState() {
   try {
     localStorage.setItem("ahfs_state",JSON.stringify({
       videoUrl:$("videoUrl").value,videoTitle:$("videoTitle").value,videoDuration:$("videoDuration").value,
-      transcript:$("transcript").value,aiResult:$("aiResult").value,hooks:currentHooks,chunks:transcriptChunks,activeChunkIndex
+      transcript:$("transcript").value,aiResult:$("aiResult").value,hooks:currentHooks,chunks:transcriptChunks,activeChunkIndex,
+      targetPlatform:$("targetPlatform").value,targetAudience:$("targetAudience").value,contentNiche:$("contentNiche").value,
+      clipLength:$("clipLength").value,outputLanguage:$("outputLanguage").value,editStyle:$("editStyle").value
     }));
   } catch { toast("Penyimpanan lokal penuh. Ekspor hasil sebagai CSV."); }
 }
@@ -325,6 +473,7 @@ function loadState() {
     $("videoDuration").value=data.videoDuration||"1–2 jam";
     $("transcript").value=data.transcript||"";
     $("aiResult").value=data.aiResult||"";
+    ["targetPlatform","targetAudience","contentNiche","clipLength","outputLanguage","editStyle"].forEach(id=>{ if(data[id]!==undefined) $(id).value=data[id]; });
     currentHooks=Array.isArray(data.hooks)?data.hooks:[];
     transcriptChunks=Array.isArray(data.chunks)?data.chunks:[];
     activeChunkIndex=Math.min(Number(data.activeChunkIndex)||0,Math.max(0,transcriptChunks.length-1));
@@ -370,4 +519,9 @@ $("clearBtn").addEventListener("click",()=>{
 });
 ["videoUrl","videoTitle","videoDuration","transcript","aiResult"].forEach(id=>$(id).addEventListener("change",saveState));
 $("languageBtn").addEventListener("click",()=>toast("Antarmuka Beta saat ini menggunakan Bahasa Indonesia dengan istilah English."));
+["targetPlatform","targetAudience","contentNiche","clipLength","outputLanguage","editStyle"].forEach(id=>$(id).addEventListener("change",saveState));
+$("saveProjectBtn").addEventListener("click",exportProject);
+$("loadProjectBtn").addEventListener("click",()=>$("projectFileInput").click());
+$("projectFileInput").addEventListener("change",e=>{importProjectFile(e.target.files[0]);e.target.value="";});
+$("exportTxtBtn").addEventListener("click",exportClipBrief);
 loadState();

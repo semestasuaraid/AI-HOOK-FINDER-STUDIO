@@ -13,7 +13,7 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="AI Hook Finder Studio">
       <span class="brand-mark">H</span>
-      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.2 BETA</i></small></span>
+      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.3 BETA</i></small></span>
     </a>
     <div class="top-actions">
       <span class="status-dot">LOCAL MODE</span>
@@ -95,6 +95,20 @@
     <section class="panel result-panel">
       <div class="section-heading result-heading"><div><span class="step">05</span><h2>Hook results</h2></div><div class="result-actions"><button class="secondary-btn" id="sampleBtn">COBA DATA DEMO</button><button class="secondary-btn" id="exportBtn" disabled>↓ EXPORT CSV</button></div></div>
       <div class="result-intro"><p>Tempel hasil analisis AI dalam format JSON untuk menampilkan daftar hook di bawah.</p></div>
+      <div class="v13-tools">
+        <div class="v13-heading"><b>AI VIDEO CLIP INTELLIGENCE</b><span class="chunk-badge">v1.3</span></div>
+        <p class="tiny-note">Atur target klip. Pengaturan ini akan dimasukkan ke prompt ChatGPT / Claude, bukan memanggil AI secara otomatis.</p>
+        <div class="v13-grid">
+          <div><label for="targetPlatform">Platform target</label><select id="targetPlatform"><option value="TikTok + Instagram Reels + YouTube Shorts">Semua: TikTok, Reels, Shorts</option><option value="Instagram Reels">Instagram Reels</option><option value="TikTok">TikTok</option><option value="YouTube Shorts">YouTube Shorts</option><option value="Facebook Reels">Facebook Reels</option></select></div>
+          <div><label for="targetAudience">Target audiens</label><input id="targetAudience" type="text" value="Penonton umum, usia 18–34" placeholder="Contoh: penonton podcast"></div>
+          <div><label for="contentNiche">Niche / topik</label><input id="contentNiche" type="text" placeholder="Contoh: podcast, bisnis, komedi"></div>
+          <div><label for="clipLength">Durasi klip</label><select id="clipLength"><option value="15–30 detik">15–30 detik</option><option value="20–45 detik" selected>20–45 detik</option><option value="30–60 detik">30–60 detik</option><option value="45–90 detik">45–90 detik</option><option value="Fleksibel sesuai konteks">Fleksibel sesuai konteks</option></select></div>
+          <div><label for="outputLanguage">Bahasa output</label><select id="outputLanguage"><option value="Bahasa Indonesia">Bahasa Indonesia</option><option value="English">English</option><option value="Bahasa Indonesia + English">Indonesia + English</option></select></div>
+          <div><label for="editStyle">Gaya editing</label><select id="editStyle"><option value="Clean podcast captions">Clean podcast captions</option><option value="Fast-paced, high retention">Fast-paced / high retention</option><option value="Storytelling cinematic">Cinematic storytelling</option><option value="Meme / comedic pacing">Meme / comedic</option><option value="Educational / documentary">Educational / documentary</option></select></div>
+        </div>
+        <div class="v13-actions"><button class="secondary-btn" id="exportTxtBtn" disabled>↓ EXPORT CLIP BRIEF TXT</button><button class="secondary-btn" id="saveProjectBtn">SIMPAN PROYEK JSON</button><button class="secondary-btn" id="loadProjectBtn">BUKA PROYEK JSON</button><input id="projectFileInput" type="file" accept=".json,application/json" hidden></div>
+        <p class="tiny-note" id="projectStatus">Proyek disimpan di browser perangkat ini. Ekspor JSON untuk membuat cadangan atau memindahkan proyek.</p>
+      </div>
       <div class="v12-tools">
         <div class="v12-tool-heading"><b>SMART HOOK QUALITY CONTROL</b><span class="chunk-badge">v1.2</span></div>
         <div class="v12-tool-buttons">
@@ -132,7 +146,7 @@
         <div class="empty-state"><div class="empty-icon">✧</div><h3>Belum ada hook ditemukan</h3><p>Masukkan transkrip, buat prompt AI, lalu impor hasil JSON untuk melihat kandidat hook.</p></div>
       </div>
     </section>
-    <footer><span>AI HOOK FINDER STUDIO · BETA 1.2</span><span>Built for creators · Android friendly</span></footer>
+    <footer><span>AI HOOK FINDER STUDIO · BETA 1.3</span><span>Built for creators · Android friendly</span></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>

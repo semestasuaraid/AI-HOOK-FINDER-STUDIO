@@ -15,3 +15,7 @@
 .v12-tool-buttons button{font-size:9px;padding:11px 8px;min-width:0}
 #qualityStatus{margin:10px 0 0;line-height:1.6}
 @media(max-width:540px){.v12-tool-buttons{grid-template-columns:1fr}.v12-tool-buttons button{width:100%}}
+
+
+.v13-tools{margin:14px 0 18px;padding:15px;border:1px solid #393353;border-radius:12px;background:linear-gradient(135deg,#211a36,#14182b)}
+.v13-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.v13-heading b{font:10px 'DM Mono',monospace;letter-spacing:1px;color:#c8b6ff}.v13-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.v13-grid>div{min-width:0}.v13-grid label{display:block;font-size:10px;color:#c7c6dc;margin:0 0 7px;font-weight:700}.v13-grid input,.v13-grid select{min-width:0;font-size:11px}.v13-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.v13-actions button{font-size:9px;flex:1;min-width:130px}@media(max-width:540px){.v13-grid{grid-template-columns:1fr}.v13-actions{display:grid;grid-template-columns:1fr}.v13-actions button{width:100%}}

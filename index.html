@@ -13,7 +13,7 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="AI Hook Finder Studio">
       <span class="brand-mark">H</span>
-      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.3 BETA</i></small></span>
+      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.4 BETA</i></small></span>
     </a>
     <div class="top-actions">
       <span class="status-dot">LOCAL MODE</span>
@@ -145,8 +145,22 @@
       <div id="resultsList" class="results-list">
         <div class="empty-state"><div class="empty-icon">✧</div><h3>Belum ada hook ditemukan</h3><p>Masukkan transkrip, buat prompt AI, lalu impor hasil JSON untuk melihat kandidat hook.</p></div>
       </div>
+      <section class="v14-tools">
+        <div class="v13-heading"><b>ADVANCED CLIP OPTIMIZER</b><span class="chunk-badge">v1.4</span></div>
+        <p class="tiny-note">Optimasi editorial dan alat produksi lanjutan. AI eksternal tetap dijalankan manual.</p>
+        <div class="v14-grid">
+          <div class="v14-card"><h3>01 · MULTI-PLATFORM OPTIMIZER</h3><label for="optPlatform">Platform tujuan</label><select id="optPlatform"><option>Facebook Reels</option><option>TikTok</option><option>Instagram Reels</option><option>YouTube Shorts</option></select><label for="optHook">Hook / momen yang dipilih</label><select id="optHook"><option value="">Pilih hook dari hasil analisis</option></select><button class="secondary-btn full" id="platformPromptBtn">BUAT PROMPT OPTIMASI</button></div>
+          <div class="v14-card"><h3>02 · AI HOOK REWRITER</h3><p class="tiny-note">Buat 5 alternatif hook dari momen yang dipilih, tanpa mengubah makna kutipan asli.</p><button class="secondary-btn full" id="rewritePromptBtn">BUAT PROMPT 5 VARIASI</button></div>
+          <div class="v14-card"><h3>03 · RETENTION BLUEPRINT</h3><label for="blueprintDuration">Durasi klip (detik)</label><input id="blueprintDuration" type="number" min="10" max="180" value="30"><button class="secondary-btn full" id="blueprintBtn">BUAT RETENTION BLUEPRINT</button></div>
+          <div class="v14-card"><h3>04 · SUBTITLE FORMATTER</h3><label for="subtitleStart">Waktu mulai (HH:MM:SS)</label><input id="subtitleStart" value="00:00:00" placeholder="00:00:00"><label for="subtitleLines">Teks subtitle (satu baris per cue)</label><textarea id="subtitleLines" rows="4" placeholder="Masukkan kalimat subtitle, satu cue per baris..."></textarea><p class="tiny-note">SRT memakai interval perkiraan 2,5 detik per baris. Sesuaikan timing di editor sebelum publikasi.</p><button class="secondary-btn full" id="srtBtn">GENERATE & DOWNLOAD SRT</button></div>
+          <div class="v14-card"><h3>05 · CLIP PERFORMANCE ESTIMATOR</h3><p class="tiny-note">Skor heuristik berdasarkan kualitas hook, retensi, kelengkapan data, dan validitas timestamp.</p><button class="secondary-btn full" id="estimateBtn">HITUNG POTENSI SEMUA KLIP</button><div id="estimateOutput" class="v14-output">Belum dihitung.</div></div>
+          <div class="v14-card"><h3>06 · BATCH EXPORT</h3><p class="tiny-note">Ekspor seluruh kandidat yang sudah diimpor. Periksa timestamp dan kutipan sebelum editing.</p><button class="secondary-btn full" id="batchTxtBtn">EXPORT SEMUA CLIP BRIEF</button><button class="secondary-btn full" id="batchJsonBtn">EXPORT SEMUA JSON</button></div>
+          <div class="v14-card calendar-card"><h3>07 · CONTENT CALENDAR</h3><label for="calendarDate">Tanggal publikasi</label><input id="calendarDate" type="date"><label for="calendarHook">Ide / judul konten</label><input id="calendarHook" placeholder="Judul klip yang akan dipublikasikan"><label for="calendarPlatform">Platform</label><select id="calendarPlatform"><option>Facebook Reels</option><option>TikTok</option><option>Instagram Reels</option><option>YouTube Shorts</option></select><button class="secondary-btn full" id="addCalendarBtn">TAMBAH JADWAL</button><div id="calendarList" class="calendar-list"></div></div>
+        </div>
+        <div class="v14-prompt"><div class="v13-heading"><b>PROMPT WORKSPACE</b><button class="secondary-btn" id="copyV14PromptBtn" disabled>SALIN PROMPT</button></div><textarea id="v14PromptOutput" rows="8" placeholder="Prompt optimasi akan tampil di sini..."></textarea><p class="tiny-note">Salin prompt, buka ChatGPT atau Claude, lalu tempel untuk mendapatkan hasil AI.</p></div>
+      </section>
     </section>
-    <footer><span>AI HOOK FINDER STUDIO · BETA 1.3</span><span>Built for creators · Android friendly</span></footer>
+    <footer><span>AI HOOK FINDER STUDIO · BETA 1.4</span><span>Built for creators · Android friendly</span></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>

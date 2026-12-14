@@ -1,30 +1,24 @@
-# AI HOOK FINDER STUDIO v1.3 BETA
+# AI HOOK FINDER STUDIO v1.4 BETA
 
-Aplikasi web statis untuk menganalisis transkrip video panjang dan mengelola kandidat klip. Dibangun untuk GitHub Pages dan penggunaan Android.
+Aplikasi statis untuk mengolah transkrip video panjang menjadi kandidat klip. Berjalan di browser Android/desktop melalui GitHub Pages. Tidak membutuhkan API key.
 
-## Fitur v1.3
-- Semua fitur v1.2 dipertahankan: Long Transcript Processor, pembagian transkrip 8.000 / 12.000 / 16.000 karakter, navigasi bagian, impor kandidat gabungan, validasi timestamp, filter kemiripan, ranking Top 20, CSV, dan penyimpanan lokal.
-- AI Video Clip Intelligence: pengaturan platform, target audiens, niche, durasi klip, bahasa output, dan gaya editing. Pengaturan ini dimasukkan ke prompt ChatGPT / Claude.
-- Prompt meminta analisis jenis momen, pemicu emosi, visual pembuka, catatan editing, B-roll opsional, konteks sumber, risiko verifikasi, dan kecocokan platform.
-- Kartu hasil menampilkan field intelligence tambahan jika tersedia.
-- Export Clip Brief TXT.
-- Simpan / buka proyek JSON untuk backup dan pemindahan proyek antar perangkat.
-- CSV mencakup field intelligence tambahan.
+## Fitur
+- v1.1: pemecah transkrip panjang dengan timestamp dan prompt per bagian.
+- v1.2: validasi timestamp, filter hook mirip, ranking Top 20.
+- v1.3: pengaturan target klip, project JSON, Clip Brief TXT, CSV, penyimpanan lokal.
+- v1.4: multi-platform optimization prompt, 5-hook rewrite prompt, retention blueprint, subtitle SRT dengan interval perkiraan 2,5 detik, estimasi editorial heuristik, batch TXT/JSON, kalender konten lokal.
 
-## Batasan
-- Tidak mengunduh video YouTube dan tidak mengambil transcript otomatis.
-- Tidak terhubung ke ChatGPT / Claude API. Proses AI tetap manual: buat prompt, salin ke layanan AI, lalu impor JSON.
-- AI hanya dapat menganalisis teks transkrip yang ditempel. Saran visual/B-roll adalah arahan editorial, bukan pengamatan frame video.
-- Skor editorial bukan prediksi pasti viral. Timestamp dan kutipan harus dicek terhadap video asli.
-- Gunakan konten yang Anda miliki atau berizin.
+## Cara kerja AI
+ChatGPT dan Claude dipakai secara manual. Aplikasi menyusun prompt; pengguna menyalin prompt ke AI lalu mengimpor hasil JSON. Aplikasi tidak mengunduh video, mengambil transkrip YouTube secara langsung, atau memotong video.
 
-## Deploy Android ke GitHub Pages
-1. Unduh ZIP ini dan ekstrak menggunakan aplikasi pengelola ZIP di Android.
-2. Buka repository GitHub `AI-HOOK-FINDER-STUDIO`.
-3. Unggah `index.html`, `style.css`, `script.js`, dan `README.md` langsung ke root repository.
-4. Jika GitHub meminta konfirmasi, pilih commit perubahan ke branch `main`.
-5. Tunggu GitHub Pages selesai deploy, lalu buka situs dan refresh.
-6. Untuk menghindari cache lama di Chrome Android, lakukan refresh; bila masih versi lama, buka tab Incognito.
+## Deploy GitHub Pages
+1. Ekstrak ZIP.
+2. Unggah `index.html`, `style.css`, `script.js`, dan `README.md` ke root repository.
+3. Pilih replace/overwrite jika diminta.
+4. Commit perubahan.
+5. Buka GitHub Pages dan refresh cache browser bila versi lama masih terlihat.
 
-## Data & privasi
-Data disimpan di localStorage browser pada perangkat ini. Gunakan tombol SIMPAN PROYEK JSON untuk membuat backup. Jangan gunakan perangkat bersama untuk data sensitif.
+## Catatan
+- Subtitle SRT memberi interval 2,5 detik per baris sebagai titik awal, bukan sinkronisasi ucapan otomatis. Koreksi timing di editor video.
+- Estimasi klip adalah skor editorial berbasis data input, bukan machine learning atau jaminan performa.
+- Data proyek dan kalender disimpan lokal di browser; ekspor JSON untuk backup.

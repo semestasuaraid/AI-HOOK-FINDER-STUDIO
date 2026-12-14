@@ -279,6 +279,7 @@ function importResults() {
     currentHooks.sort((a,b)=>a.start.localeCompare(b.start, undefined, {numeric:true}));
     currentHooks = currentHooks.map((h,i)=>({...h, rank:i+1}));
     renderResults();
+    refreshHookOptions();
     updateStats();
     saveState();
     toast(`${added} hook baru ditambahkan; total ${currentHooks.length}.`);
@@ -398,7 +399,7 @@ function exportCSV() {
 
 function projectData() {
   return {
-    app: "AI HOOK FINDER STUDIO", version: "1.3",
+    app: "AI HOOK FINDER STUDIO", version: "1.4",
     settings: {
       videoUrl: $("videoUrl").value, videoTitle: $("videoTitle").value, videoDuration: $("videoDuration").value,
       targetPlatform: $("targetPlatform").value, targetAudience: $("targetAudience").value,
@@ -417,7 +418,7 @@ function downloadBlob(filename, content, type) {
 }
 function exportProject() {
   const data = projectData();
-  downloadBlob("ahfs-project-v1.3.json", JSON.stringify(data, null, 2), "application/json;charset=utf-8");
+  downloadBlob("ahfs-project-v1.4.json", JSON.stringify(data, null, 2), "application/json;charset=utf-8");
   $("projectStatus").textContent = "Cadangan proyek JSON berhasil dibuat. Simpan file ini di perangkat atau Drive.";
   toast("Proyek berhasil diekspor.");
 }
@@ -446,11 +447,11 @@ function importProjectFile(file) {
 }
 function exportClipBrief() {
   if (!currentHooks.length) return toast("Belum ada hook untuk diekspor.");
-  const lines = ["AI HOOK FINDER STUDIO — CLIP BRIEF v1.3", `Judul: ${$("videoTitle").value || "—"}`, `Platform: ${$("targetPlatform").value}`, `Audiens: ${$("targetAudience").value}`, `Niche: ${$("contentNiche").value || "—"}`, ""];
+  const lines = ["AI HOOK FINDER STUDIO — CLIP BRIEF v1.4", `Judul: ${$("videoTitle").value || "—"}`, `Platform: ${$("targetPlatform").value}`, `Audiens: ${$("targetAudience").value}`, `Niche: ${$("contentNiche").value || "—"}`, ""];
   currentHooks.forEach((h,i) => {
     lines.push(`${i+1}. ${h.hook}`, `Timestamp: ${h.start} → ${h.end} (${h.duration})`, `Skor editorial: ${h.editorial_score ?? editorialScore(h)}/10 | Viral: ${h.viral_score}/10 | Retensi: ${h.retention_score}/10`, `Jenis momen: ${h.moment_type || "—"}`, `Kutipan: ${h.quote || "—"}`, `Ringkasan: ${h.summary || "—"}`, `Caption: ${h.caption || "—"}`, `Subtitle: ${h.subtitle || "—"}`, `Hashtag: ${(h.hashtags||[]).join(" ")}`, `CTA: ${h.cta || "—"}`, `Visual pembuka: ${h.opening_visual || "—"}`, `Catatan editing: ${h.edit_notes || "—"}`, `B-roll: ${h.broll_suggestion || "—"}`, `Konteks: ${h.source_context || "—"}`, `Risiko: ${h.risk_note || "—"}`, "----------------------------------------");
   });
-  downloadBlob("ahfs-clip-brief-v1.3.txt", lines.join("\n"), "text/plain;charset=utf-8");
+  downloadBlob("ahfs-clip-brief-v1.4.txt", lines.join("\n"), "text/plain;charset=utf-8");
   toast("Clip brief TXT berhasil diekspor.");
 }
 
@@ -478,7 +479,7 @@ function loadState() {
     transcriptChunks=Array.isArray(data.chunks)?data.chunks:[];
     activeChunkIndex=Math.min(Number(data.activeChunkIndex)||0,Math.max(0,transcriptChunks.length-1));
     renderChunkWorkspace();
-    renderResults();updateStats();updateTextMeta();
+    renderResults();refreshHookOptions();updateStats();updateTextMeta();
   } catch {}
 }
 function showSample() {
@@ -515,7 +516,7 @@ $("clearBtn").addEventListener("click",()=>{
   if(!confirm("Hapus transkrip dan hasil analisis dari layar?")) return;
   $("transcript").value="";$("aiResult").value="";currentHooks=[];currentPrompt="";transcriptChunks=[];activeChunkIndex=0;renderChunkWorkspace();
   $("copyPromptBtn").disabled=true;$("openAiBtn").disabled=true;
-  renderResults();updateStats();updateTextMeta();saveState();toast("Form berhasil dibersihkan.");
+  renderResults();refreshHookOptions();updateStats();updateTextMeta();saveState();toast("Form berhasil dibersihkan.");
 });
 ["videoUrl","videoTitle","videoDuration","transcript","aiResult"].forEach(id=>$(id).addEventListener("change",saveState));
 $("languageBtn").addEventListener("click",()=>toast("Antarmuka Beta saat ini menggunakan Bahasa Indonesia dengan istilah English."));
@@ -525,3 +526,41 @@ $("loadProjectBtn").addEventListener("click",()=>$("projectFileInput").click());
 $("projectFileInput").addEventListener("change",e=>{importProjectFile(e.target.files[0]);e.target.value="";});
 $("exportTxtBtn").addEventListener("click",exportClipBrief);
 loadState();
+
+
+// v1.4 Advanced Clip Optimizer — manual AI workflow
+function selectedHook(){const raw=$("optHook").value;if(raw==="")return null;const i=Number(raw);return Number.isInteger(i)?currentHooks[i]:null;}
+function refreshHookOptions(){const sel=$("optHook");if(!sel)return;const old=sel.value;sel.innerHTML='<option value="">Pilih hook dari hasil analisis</option>'+currentHooks.map((h,i)=>`<option value="${i}">#${i+1} · ${escapeHtml(h.hook).slice(0,75)}</option>`).join('');if(old!==''&&currentHooks[Number(old)])sel.value=old;}
+function setV14Prompt(text){$("v14PromptOutput").value=text;$("copyV14PromptBtn").disabled=!text.trim();$("v14PromptOutput").scrollIntoView({behavior:'smooth',block:'center'});}
+function platformPrompt(){const h=selectedHook();if(!h)return toast('Pilih satu hook terlebih dahulu.');const platform=$("optPlatform").value;setV14Prompt(`Bertindak sebagai editor short-form video spesialis ${platform}. Optimalkan klip berikut untuk platform tersebut.
+
+HOOK: ${h.hook}
+KUTIPAN ASLI: ${h.quote}
+RINGKASAN: ${h.summary}
+TIMESTAMP: ${h.start} - ${h.end}
+DURASI: ${h.duration}
+AUDIENS: ${$("targetAudience").value}
+NICHE: ${$("contentNiche").value}
+
+Buat: 3 pilihan opening 1-2 detik, struktur editing sesuai perilaku platform, caption, maksimal 5 hashtag relevan, CTA, dan rekomendasi subtitle. Pertahankan fakta dan maksud kutipan asli. Jangan mengarang ucapan, klaim, atau kejadian. Berikan output ringkas dan siap produksi.`);}
+function rewritePrompt(){const h=selectedHook();if(!h)return toast('Pilih satu hook terlebih dahulu.');setV14Prompt(`Buat tepat 5 alternatif hook untuk klip ini. Variasikan curiosity, kontradiksi, emosi, pertanyaan, dan direct statement. Maksimal 12 kata per hook. Jangan mengubah fakta atau konteks. Jangan menambahkan klaim yang tidak ada pada kutipan.
+
+Kutipan asli: ${h.quote}
+Hook saat ini: ${h.hook}
+Ringkasan konteks: ${h.summary}
+Audiens: ${$("targetAudience").value}
+Bahasa: ${$("outputLanguage").value}
+
+Untuk setiap variasi, jelaskan pemicu perhatian dalam satu kalimat.`);}
+function retentionBlueprint(){const d=Math.max(10,Math.min(180,Number($("blueprintDuration").value)||30));const beats=[];for(let s=0;s<d;s+=4){const e=Math.min(d,s+4);let action=s===0?'Cold open: tampilkan momen paling kuat + teks hook':s<8?'Pattern interrupt, close-up atau perubahan framing':e>=d?'Payoff, kesimpulan, lalu CTA singkat':'Potong jeda, tambahkan perubahan visual / subtitle penekanan';beats.push(`${String(s).padStart(2,'0')}–${String(e).padStart(2,'0')} dtk: ${action}`);}setV14Prompt(`RETENTION BLUEPRINT ${d} DETIK\n${beats.join('\n')}\n\nInstruksi: sesuaikan setiap beat dengan isi video asli. Jangan menambahkan visual yang tidak tersedia; tandai kebutuhan B-roll sebagai saran opsional. Variasikan framing, subtitle, dan ritme tanpa membuat editing berlebihan.`);}
+function timeToMs(v){const m=String(v).trim().match(/^(\d{2}):(\d{2}):(\d{2})$/);if(!m)return null;return ((+m[1]*3600)+(+m[2]*60)+(+m[3]))*1000;}
+function fmtSrt(ms){const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),z=ms%1000;return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(z).padStart(3,'0')}`;}
+function makeSrt(){const start=timeToMs($("subtitleStart").value);const lines=$("subtitleLines").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(start===null)return toast('Format waktu harus HH:MM:SS.');if(!lines.length)return toast('Masukkan teks subtitle terlebih dahulu.');const srt=lines.map((line,i)=>`${i+1}\n${fmtSrt(start+i*2500)} --> ${fmtSrt(start+(i+1)*2500)}\n${line}`).join('\n\n');downloadBlob('ahfs-subtitles-approx.srt',srt,'text/plain;charset=utf-8');toast('SRT dibuat. Timing tiap cue masih perkiraan 2,5 detik.');}
+function estimateAll(){if(!currentHooks.length)return toast('Belum ada kandidat hook.');const scored=currentHooks.map((h,i)=>{const score=Math.round((clampScore(h.viral_score)*.30+clampScore(h.retention_score)*.30+editorialScore(h)*.25+(timestampStatus(h).valid?10:0)*.15)*10)/10;return {i,score};}).sort((a,b)=>b.score-a.score);$("estimateOutput").textContent='ESTIMASI EDITORIAL (bukan prediksi viral)\n'+scored.map((x,n)=>`${n+1}. ${currentHooks[x.i].hook} — ${x.score}/10`).join('\n');currentHooks=scored.map((x,i)=>({...currentHooks[x.i],performance_estimate:x.score,rank:i+1}));renderResults();refreshHookOptions();saveState();}
+function batchTxt(){if(!currentHooks.length)return toast('Belum ada hook.');const body=currentHooks.map((h,i)=>`${i+1}. ${h.hook}\nTimestamp: ${h.start} - ${h.end}\nKutipan: ${h.quote}\nRingkasan: ${h.summary}\nCaption: ${h.caption}\nSubtitle: ${h.subtitle}\nHashtag: ${(h.hashtags||[]).join(' ')}\nCTA: ${h.cta}\n`).join('\n------------------------------\n');downloadBlob('ahfs-v1.4-batch-clip-brief.txt',body,'text/plain;charset=utf-8');}
+function batchJson(){if(!currentHooks.length)return toast('Belum ada hook.');downloadBlob('ahfs-v1.4-all-hooks.json',JSON.stringify({app:'AI HOOK FINDER STUDIO',version:'1.4',platform:$("targetPlatform").value,hooks:currentHooks},null,2),'application/json;charset=utf-8');}
+function getCalendar(){try{return JSON.parse(localStorage.getItem('ahfs_calendar')||'[]')}catch{return []}}
+function renderCalendar(){const list=$("calendarList");if(!list)return;const items=getCalendar().sort((a,b)=>a.date.localeCompare(b.date));list.innerHTML=items.length?items.map((x,i)=>`<div class="calendar-item"><button class="secondary-btn" data-del-calendar="${i}">HAPUS</button><b>${escapeHtml(x.date)} · ${escapeHtml(x.platform)}</b><br>${escapeHtml(x.title)}</div>`).join(''):'<p class="tiny-note">Belum ada jadwal konten.</p>';list.querySelectorAll('[data-del-calendar]').forEach(b=>b.addEventListener('click',()=>{const a=getCalendar();a.splice(Number(b.dataset.delCalendar),1);localStorage.setItem('ahfs_calendar',JSON.stringify(a));renderCalendar();}));}
+function addCalendar(){const date=$("calendarDate").value,title=$("calendarHook").value.trim(),platform=$("calendarPlatform").value;if(!date||!title)return toast('Isi tanggal dan ide konten.');const a=getCalendar();a.push({date,title,platform});localStorage.setItem('ahfs_calendar',JSON.stringify(a));$("calendarHook").value='';renderCalendar();toast('Jadwal konten ditambahkan.');}
+$("platformPromptBtn").addEventListener('click',platformPrompt);$("rewritePromptBtn").addEventListener('click',rewritePrompt);$("blueprintBtn").addEventListener('click',retentionBlueprint);$("srtBtn").addEventListener('click',makeSrt);$("estimateBtn").addEventListener('click',estimateAll);$("batchTxtBtn").addEventListener('click',batchTxt);$("batchJsonBtn").addEventListener('click',batchJson);$("addCalendarBtn").addEventListener('click',addCalendar);$("copyV14PromptBtn").addEventListener('click',()=>copyText($("v14PromptOutput").value));
+refreshHookOptions();renderCalendar();

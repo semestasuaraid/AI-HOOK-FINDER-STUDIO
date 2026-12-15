@@ -13,7 +13,7 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="AI Hook Finder Studio">
       <span class="brand-mark">H</span>
-      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.8 BETA</i></small></span>
+      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.9 BETA</i></small></span>
     </a>
     <div class="top-actions">
       <span class="status-dot">LOCAL MODE</span>
@@ -218,7 +218,22 @@
         </div>
         <div class="v14-prompt"><div class="v13-heading"><b>V1.8 WORKSPACE REPORT</b><button class="secondary-btn" id="v18CopyReportBtn" disabled>SALIN LAPORAN</button></div><textarea id="v18ReportOutput" rows="8" placeholder="Hasil analisis v1.8 akan tampil di sini..."></textarea></div>
       </section>
-    <footer><span>AI HOOK FINDER STUDIO · BETA 1.8</span><span>Built for creators · Android friendly</span></footer>
+
+      <section class="v19-tools">
+        <div class="v13-heading"><b>ADVANCED CREATOR INTELLIGENCE & PUBLISHING</b><span class="chunk-badge">v1.9</span></div>
+        <p class="tiny-note">Modul perencanaan dan evaluasi berbasis teks serta metadata lokal. Tidak mengakses analytics akun atau memotong/merender video.</p>
+        <div class="v19-grid">
+          <article class="v19-card"><h3>01 · ADVANCED AI CLIP INTELLIGENCE</h3><p class="tiny-note">Gabungkan sinyal hook, konteks, timestamp, dan kelengkapan metadata.</p><button class="secondary-btn full" id="v19ClipBtn">ANALISIS KANDIDAT</button><div id="v19ClipOutput" class="v19-output">Belum dianalisis.</div></article>
+          <article class="v19-card"><h3>02 · CROSS-PLATFORM CONTENT OPTIMIZER</h3><label for="v19Platform">Target platform</label><select id="v19Platform"><option value="Facebook Reels">Facebook Reels</option><option value="YouTube Shorts">YouTube Shorts</option><option value="TikTok">TikTok</option><option value="Instagram Reels">Instagram Reels</option></select><button class="secondary-btn full" id="v19PlatformBtn">BUAT OPTIMASI</button><div id="v19PlatformOutput" class="v19-output">Pilih platform.</div></article>
+          <article class="v19-card"><h3>03 · SMART HOOK A/B TESTING</h3><label for="v19HookA">Hook A</label><textarea id="v19HookA" rows="2" placeholder="Masukkan variasi hook A"></textarea><label for="v19HookB">Hook B</label><textarea id="v19HookB" rows="2" placeholder="Masukkan variasi hook B"></textarea><button class="secondary-btn full" id="v19ABBtn">BANDINGKAN HOOK</button><div id="v19ABOutput" class="v19-output">Belum dibandingkan.</div></article>
+          <article class="v19-card"><h3>04 · AUDIENCE RETENTION STRATEGY</h3><p class="tiny-note">Buat rekomendasi struktur perhatian berdasarkan transkrip.</p><button class="secondary-btn full" id="v19RetentionBtn">BUAT STRATEGI</button><div id="v19RetentionOutput" class="v19-output">Belum dibuat.</div></article>
+          <article class="v19-card"><h3>05 · AUTOMATED CONTENT CALENDAR</h3><label for="v19CalendarCount">Jumlah slot publikasi</label><select id="v19CalendarCount"><option value="7">7 hari</option><option value="14">14 hari</option><option value="20">20 slot</option></select><button class="secondary-btn full" id="v19CalendarBtn">BUAT KALENDER</button><div id="v19CalendarOutput" class="v19-output">Kalender belum dibuat.</div></article>
+          <article class="v19-card"><h3>06 · BATCH EXPORT CENTER</h3><p class="tiny-note">Ekspor daftar kandidat dan metadata ke JSON atau TXT.</p><button class="secondary-btn full" id="v19JsonBtn">EKSPOR JSON</button><button class="secondary-btn full" id="v19TxtBtn">EKSPOR TXT</button><div id="v19ExportOutput" class="v19-output">Siap mengekspor kandidat.</div></article>
+          <article class="v19-card"><h3>07 · SYSTEM PERFORMANCE MONITOR</h3><p class="tiny-note">Periksa kesiapan modul, data kandidat, dan status penyimpanan lokal.</p><button class="secondary-btn full" id="v19MonitorBtn">JALANKAN PEMERIKSAAN</button><div id="v19MonitorOutput" class="v19-output">Belum diperiksa.</div></article>
+        </div>
+        <div class="v14-prompt"><div class="v13-heading"><b>V1.9 CREATOR REPORT</b><button class="secondary-btn" id="v19CopyReportBtn" disabled>SALIN LAPORAN</button></div><textarea id="v19ReportOutput" rows="8" placeholder="Hasil analisis v1.9 akan tampil di sini..."></textarea></div>
+      </section>
+    <footer><span>AI HOOK FINDER STUDIO · BETA 1.9</span><span>Built for creators · Android friendly</span></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>

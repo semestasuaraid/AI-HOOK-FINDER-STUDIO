@@ -13,7 +13,7 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="AI Hook Finder Studio">
       <span class="brand-mark">H</span>
-      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.9 BETA</i></small></span>
+      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v2.0 FINAL</i></small></span>
     </a>
     <div class="top-actions">
       <span class="status-dot">LOCAL MODE</span>
@@ -233,7 +233,22 @@
         </div>
         <div class="v14-prompt"><div class="v13-heading"><b>V1.9 CREATOR REPORT</b><button class="secondary-btn" id="v19CopyReportBtn" disabled>SALIN LAPORAN</button></div><textarea id="v19ReportOutput" rows="8" placeholder="Hasil analisis v1.9 akan tampil di sini..."></textarea></div>
       </section>
-    <footer><span>AI HOOK FINDER STUDIO · BETA 1.9</span><span>Built for creators · Android friendly</span></footer>
+
+      <section class="v20-tools">
+        <div class="v13-heading"><b>FINAL CREATOR WORKSPACE</b><span class="chunk-badge">v2.0 FINAL</span></div>
+        <p class="tiny-note">Pusat finalisasi alur kerja, produksi hingga 20 kandidat, backup, diagnostik, dan panduan. Berjalan lokal di browser tanpa API.</p>
+        <div class="v20-grid">
+          <article class="v20-card"><h3>01 · UNIFIED AI WORKFLOW DASHBOARD</h3><p class="tiny-note">Ringkasan kandidat dan kesiapan metadata.</p><button class="secondary-btn full" id="v20DashboardBtn">BUKA DASHBOARD</button><div id="v20DashboardOutput" class="v20-output">Belum diperiksa.</div></article>
+          <article class="v20-card"><h3>02 · 20-CLIP PRODUCTION SYSTEM</h3><p class="tiny-note">Susun paket kerja maksimal 20 kandidat yang tersedia.</p><button class="secondary-btn full" id="v20ProductionBtn">BUAT PAKET 20 KLIP</button><div id="v20ProductionOutput" class="v20-output">Belum dibuat.</div></article>
+          <article class="v20-card"><h3>03 · COMPLETE PROJECT MANAGEMENT</h3><label for="v20ProjectName">Nama snapshot</label><input id="v20ProjectName" type="text" placeholder="Contoh: Produksi Minggu 1"><button class="secondary-btn full" id="v20SaveProjectBtn">SIMPAN SNAPSHOT</button><button class="secondary-btn full" id="v20ListProjectBtn">LIHAT SNAPSHOT</button><div id="v20ProjectOutput" class="v20-output">Belum ada tindakan.</div></article>
+          <article class="v20-card"><h3>04 · GLOBAL PLATFORM PRESETS</h3><label for="v20Preset">Platform</label><select id="v20Preset"><option>Facebook Reels</option><option>YouTube Shorts</option><option>TikTok</option><option>Instagram Reels</option></select><button class="secondary-btn full" id="v20PresetBtn">TAMPILKAN PRESET</button><div id="v20PresetOutput" class="v20-output">Pilih platform.</div></article>
+          <article class="v20-card"><h3>05 · ADVANCED EXPORT & BACKUP</h3><p class="tiny-note">Ekspor kandidat dan konfigurasi metadata ke file JSON.</p><button class="secondary-btn full" id="v20BackupBtn">EKSPOR BACKUP FINAL</button><label for="v20RestoreFile">Pulihkan backup JSON</label><input id="v20RestoreFile" type="file" accept=".json,application/json"><div id="v20BackupOutput" class="v20-output">Belum ada backup.</div></article>
+          <article class="v20-card"><h3>06 · FINAL SYSTEM DIAGNOSTICS</h3><button class="secondary-btn full" id="v20DiagnosticsBtn">JALANKAN DIAGNOSTIK</button><div id="v20DiagnosticsOutput" class="v20-output">Belum diperiksa.</div></article>
+          <article class="v20-card"><h3>07 · COMPLETE USER GUIDE</h3><button class="secondary-btn full" id="v20GuideBtn">BUAT PANDUAN PENGGUNA</button><div id="v20GuideOutput" class="v20-output">Panduan belum dibuat.</div></article>
+        </div>
+        <div class="v14-prompt"><div class="v13-heading"><b>V2.0 FINAL REPORT</b><button class="secondary-btn" id="v20CopyReportBtn" disabled>SALIN LAPORAN</button></div><textarea id="v20ReportOutput" rows="8" placeholder="Laporan final v2.0 akan tampil di sini..."></textarea></div>
+      </section>
+    <footer><span>AI HOOK FINDER STUDIO · VERSION 2.0 FINAL</span><span>Built for creators · Android friendly</span></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>

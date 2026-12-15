@@ -174,7 +174,21 @@
         <div class="v14-prompt"><div class="v13-heading"><b>V1.5 ANALYSIS REPORT</b><button class="secondary-btn" id="copyV15ReportBtn" disabled>SALIN LAPORAN</button></div><textarea id="v15ReportOutput" rows="8" placeholder="Laporan audit, seleksi, atau prompt v1.5 akan muncul di sini..."></textarea></div>
       </section>
     </section>
-    <footer><span>AI HOOK FINDER STUDIO · BETA 1.5</span><span>Built for creators · Android friendly</span></footer>
+      <section class="v16-tools">
+        <div class="v13-heading"><b>AI CLIPPER INTELLIGENCE &amp; WORKFLOW</b><span class="chunk-badge">v1.6</span></div>
+        <p class="tiny-note">Lapisan evaluasi dan pengelolaan produksi. Skor potensi adalah estimasi editorial berbasis data kandidat, bukan prediksi atau jaminan viral.</p>
+        <div class="v16-grid">
+          <article class="v16-card"><h3>01 · ADVANCED AI HOOK SCORING</h3><p class="tiny-note">Nilai kekuatan hook, retensi, konteks, dan kelengkapan data.</p><button class="secondary-btn full" id="v16ScoreBtn">HITUNG SKOR LANJUTAN</button><div id="v16ScoreOutput" class="v16-output">Belum dihitung.</div></article>
+          <article class="v16-card"><h3>02 · VIRAL POTENTIAL ANALYZER</h3><p class="tiny-note">Analisis indikator daya tarik dan risiko editorial dari kandidat terpilih.</p><button class="secondary-btn full" id="v16ViralBtn">ANALISIS POTENSI</button><div id="v16ViralOutput" class="v16-output">Belum dianalisis.</div></article>
+          <article class="v16-card"><h3>03 · CLIP DURATION OPTIMIZER</h3><label for="v16TargetDuration">Target durasi (detik)</label><select id="v16TargetDuration"><option value="15">15 detik</option><option value="30" selected>30 detik</option><option value="45">45 detik</option><option value="60">60 detik</option><option value="90">90 detik</option></select><button class="secondary-btn full" id="v16DurationBtn">OPTIMALKAN DURASI</button><div id="v16DurationOutput" class="v16-output">Belum dioptimalkan.</div></article>
+          <article class="v16-card"><h3>04 · SMART SUBTITLE &amp; HIGHLIGHT</h3><label for="v16SubtitleText">Teks subtitle / kutipan</label><textarea id="v16SubtitleText" rows="4" placeholder="Tempel teks subtitle atau kutipan klip..."></textarea><button class="secondary-btn full" id="v16SubtitleBtn">BUAT HIGHLIGHT &amp; SUBTITLE</button><div id="v16SubtitleOutput" class="v16-output">Hasil akan muncul di sini.</div><button class="secondary-btn full" id="v16SubtitleCopyBtn">SALIN HASIL</button></article>
+          <article class="v16-card"><h3>05 · MULTI-PLATFORM EXPORT PRESETS</h3><label for="v16Platform">Platform</label><select id="v16Platform"><option>Facebook Reels</option><option>TikTok</option><option>Instagram Reels</option><option>YouTube Shorts</option></select><button class="secondary-btn full" id="v16PresetBtn">BUAT PANDUAN EKSPOR</button><div id="v16PresetOutput" class="v16-output">Pilih platform lalu buat panduan.</div></article>
+          <article class="v16-card"><h3>06 · BATCH PROJECT MANAGER</h3><label for="v16ProjectName">Nama proyek</label><input id="v16ProjectName" placeholder="Contoh: Podcast Episode 02"><button class="secondary-btn full" id="v16SaveProjectBtn">SIMPAN SNAPSHOT PROYEK</button><div id="v16ProjectList" class="v16-output">Belum ada snapshot.</div></article>
+          <article class="v16-card"><h3>07 · QUALITY CONTROL</h3><p class="tiny-note">Audit timestamp, durasi, kutipan, caption, CTA, dan hashtag.</p><button class="secondary-btn full" id="v16QcBtn">JALANKAN QUALITY CONTROL</button><div id="v16QcOutput" class="v16-output">Belum diperiksa.</div></article>
+        </div>
+        <div class="v14-prompt"><div class="v13-heading"><b>V1.6 WORKSPACE REPORT</b><button class="secondary-btn" id="v16CopyReportBtn" disabled>SALIN LAPORAN</button></div><textarea id="v16ReportOutput" rows="8" placeholder="Hasil analisis v1.6 akan tampil di sini..."></textarea></div>
+      </section>
+    <footer><span>AI HOOK FINDER STUDIO · BETA 1.6</span><span>Built for creators · Android friendly</span></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>

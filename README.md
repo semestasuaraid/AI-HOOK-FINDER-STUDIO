@@ -1,36 +1,33 @@
-# AI HOOK FINDER STUDIO v1.5 BETA
+# AI HOOK FINDER STUDIO v1.7 BETA
 
 Aplikasi statis untuk membantu mengolah transkrip video panjang menjadi kandidat klip pendek. Berjalan di browser Android/desktop melalui GitHub Pages dan tidak membutuhkan API key.
 
-## Fitur
-- v1.1: pemecah transkrip panjang dengan timestamp dan prompt per bagian.
-- v1.2: validasi timestamp, filter hook mirip, ranking Top 20.
-- v1.3: pengaturan target klip, project JSON, Clip Brief TXT, CSV, penyimpanan lokal.
-- v1.4: multi-platform optimization prompt, 5-hook rewrite prompt, retention blueprint, subtitle SRT interval perkiraan, estimasi editorial, batch TXT/JSON, kalender konten lokal.
-- v1.5: YouTube Transcript Assistant prompt, Smart Timestamp Analyzer, seleksi kandidat otomatis dari hasil impor, deteksi kemiripan/konteks heuristik, AI Clipper Master Prompt, 20-Clip Production Pack JSON, dan CapCut Workflow TXT.
+## Fitur inti
+- v1.1–v1.5: pemecah transkrip, prompt analisis manual, validasi timestamp, ranking Top 20, ekspor proyek, subtitle draft, kalender konten, audit kemiripan/konteks, production pack, dan workflow CapCut.
+- v1.6: Advanced AI Hook Scoring, Viral Potential Analyzer, Clip Duration Optimizer, Smart Subtitle & Highlight, Multi-Platform Export Presets, Batch Project Manager, dan Quality Control.
+- v1.7:
+  1. AI Hook Intelligence — evaluasi editorial hook dari teks dan metadata kandidat.
+  2. Context-Aware Clip Detection — menandai metadata konteks dan risiko yang belum tersedia.
+  3. Smart Viral Ranking — mengurutkan kandidat menggunakan skor editorial heuristik.
+  4. Retention Indicator — indikator struktur pembuka, kutipan, payoff, timestamp, dan konteks.
+  5. One-Click Production Pack — ekspor JSON metadata dan TXT checklist.
+  6. Project Backup & Restore — backup data aktif dan snapshot proyek lokal, serta pemulihan dari file JSON.
+  7. Final Clip Audit — audit metadata dan checklist pemeriksaan akhir.
 
 ## Cara kerja AI dan batasan
-ChatGPT dan Claude digunakan secara manual. Aplikasi menyusun prompt; pengguna menyalin prompt ke AI lalu mengimpor hasil JSON. GitHub Pages tidak mengunduh video, mengambil transkrip YouTube secara otomatis, menilai isi video/audio secara langsung, atau memotong video. Automatic Clip Selection hanya merangking kandidat yang sudah diimpor. Timestamp, kutipan, konteks, hak penggunaan, dan hasil akhir wajib diverifikasi pada video asli. Skor editorial bukan prediksi viral.
+ChatGPT dan Claude digunakan secara manual. Aplikasi menyusun prompt; pengguna menyalin prompt ke AI lalu mengimpor hasil JSON. GitHub Pages tidak mengunduh video, mengambil transkrip YouTube secara otomatis, menilai isi video/audio secara langsung, atau memotong/render video. Fitur analisis v1.6–v1.7 menggunakan teks dan metadata yang sudah dimasukkan atau diimpor. Skor editorial dan retention indicator bukan prediksi viral atau retensi aktual.
+
+Timestamp, kutipan, konteks, subtitle, hak penggunaan, audio, visual, dan hasil akhir wajib diverifikasi pada video asli. Subtitle hasil aplikasi adalah draft dan timing perlu disinkronkan manual. Production Pack adalah brief metadata, bukan video yang sudah dipotong.
 
 ## Deploy GitHub Pages melalui Android
 1. Ekstrak ZIP.
 2. Unggah `index.html`, `style.css`, `script.js`, dan `README.md` ke root repository.
 3. Pilih replace/overwrite jika diminta.
 4. Commit changes.
-5. Buka GitHub Pages dan refresh halaman. Jika versi lama masih terlihat, lakukan refresh ulang atau hapus cache situs di Chrome.
+5. Buka GitHub Pages dan refresh halaman. Jika versi lama masih terlihat, refresh ulang atau hapus cache situs di Chrome.
 
-## Penyimpanan
-Proyek dan kalender disimpan di browser perangkat ini. Ekspor JSON secara berkala untuk backup. Production Pack adalah brief metadata, bukan hasil video yang sudah dipotong.
+## Penyimpanan dan backup
+Proyek dan kalender disimpan di browser perangkat ini. Snapshot Batch Project Manager disimpan di localStorage. Gunakan Project Backup & Restore v1.7 untuk membuat file backup JSON dan simpan salinannya di perangkat atau Drive. Menghapus data situs/browser dapat menghapus data lokal.
 
-
-## Fitur v1.6
-- Advanced AI Hook Scoring: skor editorial heuristik 0–100 dari skor hook, retensi, kelengkapan, timestamp, dan konteks.
-- Viral Potential Analyzer: indikator editorial dan daftar hal yang perlu ditinjau; bukan prediksi viral.
-- Clip Duration Optimizer: urutkan kandidat berdasarkan kedekatan dengan durasi target.
-- Smart Subtitle & Highlight: pecah teks menjadi baris draft dan tandai kata yang berpotensi disorot; timing tetap perlu disinkronkan manual.
-- Multi-Platform Export Presets: panduan ekspor untuk Facebook Reels, TikTok, Instagram Reels, dan YouTube Shorts.
-- Batch Project Manager: simpan, muat, dan hapus hingga 30 snapshot proyek di localStorage perangkat.
-- Quality Control: periksa kelengkapan data dan timestamp kandidat.
-
-## Batasan v1.6
-Semua skor adalah heuristik editorial, bukan prediksi performa. Aplikasi tetap tidak mengunduh video, mengambil transkrip otomatis, memanggil API ChatGPT/Claude, menghasilkan subtitle tersinkron otomatis dari audio, atau memotong/render video. Sinkronisasi subtitle, konteks, hak penggunaan, dan hasil akhir harus diverifikasi manual. Snapshot proyek disimpan lokal di browser dan dapat hilang jika data situs/browser dihapus.
+## Catatan kompatibilitas
+Gunakan browser modern dengan JavaScript aktif. Aplikasi berjalan sebagai situs statis; tidak ada backend, API key, atau pemanggilan AI otomatis.

@@ -188,7 +188,22 @@
         </div>
         <div class="v14-prompt"><div class="v13-heading"><b>V1.6 WORKSPACE REPORT</b><button class="secondary-btn" id="v16CopyReportBtn" disabled>SALIN LAPORAN</button></div><textarea id="v16ReportOutput" rows="8" placeholder="Hasil analisis v1.6 akan tampil di sini..."></textarea></div>
       </section>
-    <footer><span>AI HOOK FINDER STUDIO · BETA 1.6</span><span>Built for creators · Android friendly</span></footer>
+
+      <section class="v17-tools">
+        <div class="v13-heading"><b>AI HOOK INTELLIGENCE & PRODUCTION SYSTEM</b><span class="chunk-badge">v1.7</span></div>
+        <p class="tiny-note">Analisis editorial lanjutan berbasis kandidat impor. Semua skor merupakan indikator heuristik, bukan prediksi performa aktual.</p>
+        <div class="v17-grid">
+          <article class="v17-card"><h3>01 · AI HOOK INTELLIGENCE</h3><p class="tiny-note">Evaluasi pembuka, rasa penasaran, kejelasan, payoff, dan kekuatan kutipan.</p><button class="secondary-btn full" id="v17IntelligenceBtn">ANALISIS HOOK</button><div id="v17IntelligenceOutput" class="v17-output">Belum dianalisis.</div></article>
+          <article class="v17-card"><h3>02 · CONTEXT-AWARE CLIP DETECTION</h3><p class="tiny-note">Periksa indikator konteks sebelum/sesudah, kutipan, dan risiko potongan.</p><button class="secondary-btn full" id="v17ContextBtn">AUDIT KONTEKS KLIP</button><div id="v17ContextOutput" class="v17-output">Belum diperiksa.</div></article>
+          <article class="v17-card"><h3>03 · SMART VIRAL RANKING</h3><label for="v17RankCount">Jumlah ranking</label><select id="v17RankCount"><option value="10">Top 10</option><option value="20" selected>Top 20</option><option value="all">Semua kandidat</option></select><button class="secondary-btn full" id="v17RankingBtn">RANKING KANDIDAT</button><div id="v17RankingOutput" class="v17-output">Belum dibuat.</div></article>
+          <article class="v17-card"><h3>04 · RETENTION INDICATOR</h3><p class="tiny-note">Indikator editorial untuk struktur pembuka, konteks, payoff, dan kepadatan informasi.</p><button class="secondary-btn full" id="v17RetentionBtn">ANALISIS RETENTION</button><div id="v17RetentionOutput" class="v17-output">Belum dianalisis.</div></article>
+          <article class="v17-card"><h3>05 · ONE-CLICK PRODUCTION PACK</h3><p class="tiny-note">Ekspor metadata kandidat terpilih menjadi paket produksi JSON dan checklist TXT.</p><button class="primary-btn full" id="v17PackBtn">BUAT PRODUCTION PACK</button><div id="v17PackOutput" class="v17-output">Siap mengekspor kandidat.</div></article>
+          <article class="v17-card"><h3>06 · PROJECT BACKUP & RESTORE</h3><p class="tiny-note">Cadangkan data layar dan snapshot proyek lokal, lalu pulihkan dari file backup.</p><button class="secondary-btn full" id="v17BackupBtn">DOWNLOAD BACKUP JSON</button><button class="secondary-btn full" id="v17RestoreBtn">RESTORE BACKUP JSON</button><input id="v17RestoreFile" type="file" accept=".json,application/json" hidden><div id="v17BackupOutput" class="v17-output">Backup belum dibuat.</div></article>
+          <article class="v17-card"><h3>07 · FINAL CLIP AUDIT</h3><p class="tiny-note">Pemeriksaan akhir kelengkapan metadata, timestamp, durasi, konteks, dan kesiapan produksi.</p><button class="secondary-btn full" id="v17FinalAuditBtn">JALANKAN FINAL AUDIT</button><div id="v17FinalAuditOutput" class="v17-output">Belum diaudit.</div></article>
+        </div>
+        <div class="v14-prompt"><div class="v13-heading"><b>V1.7 INTELLIGENCE REPORT</b><button class="secondary-btn" id="v17CopyReportBtn" disabled>SALIN LAPORAN</button></div><textarea id="v17ReportOutput" rows="8" placeholder="Hasil analisis v1.7 akan tampil di sini..."></textarea></div>
+      </section>
+    <footer><span>AI HOOK FINDER STUDIO · BETA 1.7</span><span>Built for creators · Android friendly</span></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>

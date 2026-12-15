@@ -34,3 +34,13 @@
 .v16-output{font:10px/1.65 'DM Mono',monospace;color:#c3c0df;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto}
 @media(max-width:540px){.v16-grid{grid-template-columns:1fr}.v16-card{padding:12px}}
 .v16-project-row{padding:9px;margin:7px 0;background:#19182d;border:1px solid #373452;border-radius:8px;line-height:1.7}.v16-project-row small{display:block;color:#8583a5}.v16-project-actions{display:flex;gap:6px;margin-top:6px}.v16-project-actions button{font-size:8px;padding:6px 8px}
+
+
+/* v1.7 */
+.v17-tools{margin-top:22px;padding:18px;border:1px solid #393353;border-radius:16px;background:linear-gradient(145deg,#121222,#101827)}
+.v17-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+.v17-card{min-width:0;padding:15px;border:1px solid #34334d;border-radius:12px;background:#11111f}
+.v17-card h3{font-size:11px;letter-spacing:.45px;color:#d8ceff;margin:0 0 9px}
+.v17-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:250px;overflow:auto;margin-top:10px;padding:10px;border-radius:8px;background:#0b0b16;border:1px solid #29283d;color:#bcbad4;font:10px/1.65 'DM Mono',monospace}
+.v17-card button+button{margin-top:8px}
+@media(max-width:640px){.v17-grid{grid-template-columns:1fr}.v17-tools{padding:14px}}

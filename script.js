@@ -399,7 +399,7 @@ function exportCSV() {
 
 function projectData() {
   return {
-    app: "AI HOOK FINDER STUDIO", version: "1.6",
+    app: "AI HOOK FINDER STUDIO", version: "1.7",
     settings: {
       videoUrl: $("videoUrl").value, videoTitle: $("videoTitle").value, videoDuration: $("videoDuration").value,
       targetPlatform: $("targetPlatform").value, targetAudience: $("targetAudience").value,
@@ -418,7 +418,7 @@ function downloadBlob(filename, content, type) {
 }
 function exportProject() {
   const data = projectData();
-  downloadBlob("ahfs-project-v1.6.json", JSON.stringify(data, null, 2), "application/json;charset=utf-8");
+  downloadBlob("ahfs-project-v1.7.json", JSON.stringify(data, null, 2), "application/json;charset=utf-8");
   $("projectStatus").textContent = "Cadangan proyek JSON berhasil dibuat. Simpan file ini di perangkat atau Drive.";
   toast("Proyek berhasil diekspor.");
 }
@@ -598,3 +598,150 @@ function v16SaveProject(){const name=$('v16ProjectName').value.trim()||$('videoT
 function v16ProjectAction(e){const load=e.target.closest('[data-v16-load]'),del=e.target.closest('[data-v16-delete]');if(!load&&!del)return;const id=(load||del).dataset[load?'v16Load':'v16Delete'];let projects=v16GetProjects();const p=projects.find(x=>x.id===id);if(!p)return;if(load){if(!confirm('Muat snapshot ini? Data layar saat ini akan diganti.'))return;$('videoTitle').value=p.title||'';$('videoUrl').value=p.url||'';$('transcript').value=p.transcript||'';$('targetPlatform').value=p.platform||'Facebook Reels';currentHooks=Array.isArray(p.hooks)?p.hooks:[];renderResults();refreshHookOptions();updateStats();updateTextMeta();saveState();toast('Snapshot berhasil dimuat.');}else{if(!confirm('Hapus snapshot proyek ini?'))return;projects=projects.filter(x=>x.id!==id);localStorage.setItem(V16_PROJECT_KEY,JSON.stringify(projects));v16RenderProjects();toast('Snapshot dihapus.');}}
 function v16QualityControl(){if(!currentHooks.length)return toast('Impor kandidat terlebih dahulu.');let issues=[];currentHooks.forEach((h,i)=>{const n=i+1,d=v16Duration(h);if(d===null)issues.push(`#${n}: timestamp tidak valid atau akhir lebih awal dari mulai`);else if(d<=0)issues.push(`#${n}: durasi nol`);else if(d>180)issues.push(`#${n}: durasi lebih dari 180 detik, tinjau target`);if(!String(h.quote||'').trim())issues.push(`#${n}: kutipan asli kosong`);if(!String(h.caption||'').trim())issues.push(`#${n}: caption kosong`);if(!String(h.cta||'').trim())issues.push(`#${n}: CTA kosong`);if(!Array.isArray(h.hashtags)||!h.hashtags.length)issues.push(`#${n}: hashtag kosong`);if((h.hashtags||[]).length>5)issues.push(`#${n}: hashtag lebih dari 5`);});const report=`QUALITY CONTROL REPORT\nKandidat diperiksa: ${currentHooks.length}\nTemuan: ${issues.length}\n\n${issues.join('\n')||'Tidak ditemukan masalah pada pemeriksaan otomatis.'}\n\nPemeriksaan ini hanya memvalidasi data yang tersedia. Pastikan ucapan, konteks, audio, dan visual cocok dengan video sumber.`;$('v16QcOutput').textContent=report;v16Report(report);}
 $('v16ScoreBtn').addEventListener('click',v16Scoring);$('v16ViralBtn').addEventListener('click',v16Viral);$('v16DurationBtn').addEventListener('click',v16OptimizeDuration);$('v16SubtitleBtn').addEventListener('click',v16Subtitle);$('v16SubtitleCopyBtn').addEventListener('click',()=>copyText($('v16SubtitleOutput').textContent));$('v16PresetBtn').addEventListener('click',v16Preset);$('v16SaveProjectBtn').addEventListener('click',v16SaveProject);$('v16ProjectList').addEventListener('click',v16ProjectAction);$('v16QcBtn').addEventListener('click',v16QualityControl);$('v16CopyReportBtn').addEventListener('click',()=>copyText($('v16ReportOutput').value));v16RenderProjects();
+
+
+// v1.7 Intelligence & Production System
+function v17Report(value){
+  $('v17ReportOutput').value=String(value||'');
+  $('v17CopyReportBtn').disabled=!String(value||'').trim();
+}
+function v17Duration(h){const a=parseTimestamp(h.start),b=parseTimestamp(h.end);return a!==null&&b!==null&&b>a?b-a:null;}
+function v17Score(h){
+  const words=String(h.hook||'').trim().split(/\s+/).filter(Boolean);
+  const quoteWords=String(h.quote||'').trim().split(/\s+/).filter(Boolean);
+  const question=/\?|mengapa|kenapa|ternyata|rahasia|jangan|ternyata|how|why|secret|never/i.test(String(h.hook||''));
+  const payoff=String(h.summary||'').trim().length>=45;
+  const context=String(h.source_context||'').trim().length>15;
+  const clarity=words.length>=4&&words.length<=16?10:words.length?6:0;
+  const curiosity=question?10:6;
+  const completeness=v16Completeness(h)*10;
+  const quoteQuality=quoteWords.length>=8?10:quoteWords.length>=3?6:0;
+  const timing=timestampStatus(h).valid?10:0;
+  const base=clampScore(h.viral_score)*10*.25+clampScore(h.retention_score)*10*.20+clarity*.15+curiosity*.10+completeness*.10+quoteQuality*.05+(payoff?10:4)*.03+(context?10:4)*.02+timing*.10;
+  return Math.round(Math.max(0,Math.min(100,base)));
+}
+function v17Intelligence(){
+  if(!currentHooks.length)return toast('Impor kandidat terlebih dahulu.');
+  const rows=currentHooks.map((h,i)=>({h,i,score:v17Score(h)})).sort((a,b)=>b.score-a.score);
+  const report='AI HOOK INTELLIGENCE\nKandidat dianalisis: '+rows.length+'\n\n'+rows.map((x,i)=>{
+    const h=x.h,flags=[];
+    if(String(h.hook||'').trim().split(/\s+/).length>16)flags.push('hook mungkin terlalu panjang');
+    if(!h.quote)flags.push('kutipan asli belum ada');
+    if(!h.summary)flags.push('payoff/konteks belum jelas');
+    if(!timestampStatus(h).valid)flags.push('timestamp perlu verifikasi');
+    return `${i+1}. ${h.hook}\n   Intelligence score: ${x.score}/100\n   Kekuatan: ${x.score>=80?'kuat':x.score>=60?'cukup':'perlu pengembangan'}\n   Catatan: ${flags.join('; ')||'periksa kecocokan hook dengan isi video asli'}`;
+  }).join('\n\n')+'\n\nMetode: heuristik teks dan metadata kandidat. Tidak membaca video/audio dan bukan prediksi performa.';
+  $('v17IntelligenceOutput').textContent=report;v17Report(report);
+}
+function v17Context(){
+  if(!currentHooks.length)return toast('Impor kandidat terlebih dahulu.');
+  const rows=currentHooks.map((h,i)=>{
+    const notes=[];
+    if(!h.source_context)notes.push('konteks sumber sebelum/sesudah belum dicatat');
+    if(!h.summary)notes.push('ringkasan belum tersedia');
+    if(!h.quote)notes.push('kutipan asli kosong');
+    if(!h.risk_note)notes.push('risiko pemotongan belum dijelaskan');
+    if(!timestampStatus(h).valid)notes.push('timestamp tidak valid');
+    if(String(h.quote||'').trim().split(/\s+/).length<5)notes.push('kutipan pendek: cek apakah kalimat utuh');
+    return {h,i,notes};
+  });
+  const report='CONTEXT-AWARE CLIP AUDIT\nKandidat diperiksa: '+rows.length+'\nPerlu tinjauan konteks: '+rows.filter(x=>x.notes.length).length+'\n\n'+rows.map((x,i)=>`${i+1}. ${x.h.hook}\n   ${x.notes.length?x.notes.join(' | '):'Metadata konteks tersedia; tetap cek video sumber.'}`).join('\n\n')+'\n\nAudit ini mencari metadata yang hilang. Konteks audio/visual hanya dapat dikonfirmasi dengan menonton video asli.';
+  $('v17ContextOutput').textContent=report;v17Report(report);
+}
+function v17Ranking(){
+  if(!currentHooks.length)return toast('Impor kandidat terlebih dahulu.');
+  const count=$('v17RankCount').value;
+  const rows=currentHooks.map(h=>({h,score:v17Score(h)})).sort((a,b)=>b.score-a.score);
+  const shown=count==='all'?rows:rows.slice(0,Number(count));
+  const report=`SMART VIRAL RANKING — ${count==='all'?'SEMUA KANDIDAT':'TOP '+count}\nKandidat tersedia: ${rows.length}\n\n${shown.map((x,i)=>`${i+1}. ${x.h.hook}\n   Ranking score: ${x.score}/100 | ${x.h.start} – ${x.h.end}`).join('\n\n')}\n\nRanking adalah prioritas editorial berdasarkan data kandidat. Tidak menggunakan analytics platform atau data performa aktual.`;
+  $('v17RankingOutput').textContent=report;v17Report(report);
+}
+function v17Retention(){
+  if(!currentHooks.length)return toast('Impor kandidat terlebih dahulu.');
+  const rows=currentHooks.map(h=>{
+    const hook=String(h.hook||'').trim(),summary=String(h.summary||'').trim(),quote=String(h.quote||'').trim();
+    let score=0;const factors=[];
+    if(hook.length>=15&&hook.length<=110){score+=25;factors.push('pembuka cukup ringkas');}else factors.push('perbaiki kejelasan/panjang pembuka');
+    if(/\?|kenapa|mengapa|bagaimana|ternyata|why|how|what/i.test(hook)){score+=15;factors.push('ada pemicu rasa penasaran');}
+    if(quote.split(/\s+/).filter(Boolean).length>=8){score+=20;factors.push('kutipan memiliki substansi');}else factors.push('kutipan perlu diperiksa');
+    if(summary.length>=45){score+=20;factors.push('ringkasan/payoff tersedia');}else factors.push('payoff belum cukup jelas');
+    if(timestampStatus(h).valid){score+=10;factors.push('rentang waktu valid');}else factors.push('timestamp belum valid');
+    if(h.source_context){score+=10;factors.push('konteks tercatat');}else factors.push('konteks perlu dilengkapi');
+    return {h,score,factors};
+  }).sort((a,b)=>b.score-a.score);
+  const report='RETENTION INDICATORS\nKandidat dianalisis: '+rows.length+'\n\n'+rows.map((x,i)=>`${i+1}. ${x.h.hook}\n   Struktur indicator: ${x.score}/100\n   Faktor: ${x.factors.join('; ')}`).join('\n\n')+'\n\nIni bukan prediksi audience retention. Validasi dengan menonton klip dan memeriksa analytics setelah publikasi.';
+  $('v17RetentionOutput').textContent=report;v17Report(report);
+}
+function v17Pack(){
+  if(!currentHooks.length)return toast('Impor kandidat terlebih dahulu.');
+  const chosen=(window.ahfsV15Selection&&window.ahfsV15Selection.length?window.ahfsV15Selection:currentHooks.slice().sort((a,b)=>v17Score(b)-v17Score(a))).slice(0,20);
+  const pack={app:'AI HOOK FINDER STUDIO',version:'1.7',created_at:new Date().toISOString(),source_title:$('videoTitle').value||'',platform:$('targetPlatform').value,notice:'Production brief only. Verify original video, timestamps, context, rights, audio and visuals before editing.',clips:chosen.map((h,i)=>({number:i+1,ranking_score:v17Score(h),...h,production_checklist:['Verify source timestamp','Check complete sentence and context','Confirm quote against original video','Create 9:16 edit if required','Synchronize subtitles to audio','Review audio and visual quality','Confirm usage rights before publishing']}))};
+  const checklist=chosen.map((h,i)=>`CLIP ${String(i+1).padStart(2,'0')} — ${h.hook}\nScore: ${v17Score(h)}/100\nTimestamp: ${h.start} – ${h.end}\nQuote: ${h.quote}\nCaption: ${h.caption}\nSubtitle: ${h.subtitle}\nHashtags: ${(h.hashtags||[]).join(' ')}\nCTA: ${h.cta}\n\n[ ] Verify timestamp and context\n[ ] Confirm quote with original video\n[ ] Edit vertical 9:16 if needed\n[ ] Synchronize subtitles\n[ ] Check audio, visuals, and rights\n`).join('\n----------------------------------------\n\n');
+  downloadBlob('ahfs-v1.7-production-pack.json',JSON.stringify(pack,null,2),'application/json;charset=utf-8');
+  downloadBlob('ahfs-v1.7-production-checklist.txt',checklist,'text/plain;charset=utf-8');
+  const msg=`Production Pack v1.7 berhasil dibuat.\nJumlah kandidat: ${chosen.length}\nFile: JSON metadata + TXT checklist.\nPaket ini bukan video hasil potong otomatis.`;
+  $('v17PackOutput').textContent=msg;v17Report(msg);toast('Production Pack v1.7 dibuat.');
+}
+function v17Backup(){
+  const backup={app:'AI HOOK FINDER STUDIO',version:'1.7',created_at:new Date().toISOString(),state:projectData(),projects:v16GetProjects()};
+  downloadBlob('ahfs-v1.7-backup.json',JSON.stringify(backup,null,2),'application/json;charset=utf-8');
+  $('v17BackupOutput').textContent=`Backup berhasil dibuat.\nKandidat aktif: ${currentHooks.length}\nSnapshot proyek: ${backup.projects.length}\nSimpan file di perangkat atau Drive.`;
+  toast('Backup JSON berhasil dibuat.');
+}
+function v17RestoreFile(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      const state=data.state||data;
+      if(!state||!Array.isArray(state.hooks))throw new Error('Struktur backup tidak dikenali atau tidak memiliki array hooks.');
+      if(!confirm('Pulihkan backup ini? Data proyek yang sedang tampil akan diganti.'))return;
+      const settings=state.settings||{};
+      $('videoUrl').value=settings.videoUrl||state.videoUrl||'';
+      $('videoTitle').value=settings.videoTitle||state.videoTitle||'';
+      $('videoDuration').value=settings.videoDuration||state.videoDuration||'1–2 jam';
+      $('transcript').value=state.transcript||'';
+      $('aiResult').value=state.aiResult||'';
+      ['targetPlatform','targetAudience','contentNiche','clipLength','outputLanguage','editStyle'].forEach(k=>{if(settings[k]!==undefined)$(k).value=settings[k];});
+      currentHooks=state.hooks;
+      transcriptChunks=Array.isArray(state.chunks)?state.chunks:[];
+      activeChunkIndex=Number(state.activeChunkIndex)||0;
+      if(Array.isArray(data.projects))localStorage.setItem(V16_PROJECT_KEY,JSON.stringify(data.projects.slice(0,30)));
+      saveState();renderResults();updateStats();updateTextMeta();refreshHookOptions();v16RenderProjects();
+      $('v17BackupOutput').textContent=`Restore berhasil.\nKandidat dipulihkan: ${currentHooks.length}\nSnapshot proyek: ${v16GetProjects().length}`;
+      toast('Backup berhasil dipulihkan.');
+    }catch(e){$('v17BackupOutput').textContent='Restore gagal: '+e.message;toast('File backup tidak valid.');}
+  };
+  reader.readAsText(file);
+}
+function v17FinalAudit(){
+  if(!currentHooks.length)return toast('Impor kandidat terlebih dahulu.');
+  const findings=[];
+  currentHooks.forEach((h,i)=>{
+    const id=`#${i+1} ${h.hook||'(tanpa judul)'}`;
+    if(!timestampStatus(h).valid)findings.push(`${id}: timestamp perlu diperbaiki`);
+    const d=v17Duration(h);if(d!==null&&d>180)findings.push(`${id}: durasi ${d} detik, cek target platform`);
+    if(!h.quote)findings.push(`${id}: kutipan asli kosong`);
+    if(!h.caption)findings.push(`${id}: caption kosong`);
+    if(!h.subtitle)findings.push(`${id}: subtitle belum tersedia`);
+    if(!h.cta)findings.push(`${id}: CTA kosong`);
+    if(!h.hashtags||!h.hashtags.length)findings.push(`${id}: hashtag kosong`);
+    if((h.hashtags||[]).length>5)findings.push(`${id}: hashtag lebih dari 5`);
+    if(!h.source_context)findings.push(`${id}: konteks sumber belum dicatat`);
+    if(!h.risk_note)findings.push(`${id}: risiko editorial belum dicatat`);
+  });
+  const ready=currentHooks.length-findings.filter(x=>x.startsWith('#')).length;
+  const report=`FINAL CLIP AUDIT — v1.7\nKandidat diperiksa: ${currentHooks.length}\nTemuan yang perlu ditinjau: ${findings.length}\n\n${findings.join('\n')||'Tidak ada kekurangan metadata yang terdeteksi.'}\n\nFINAL CHECKLIST MANUAL\n[ ] Putar video sumber pada setiap timestamp\n[ ] Pastikan kalimat dan konteks tidak terpotong\n[ ] Cocokkan subtitle dengan audio\n[ ] Periksa kualitas audio dan visual\n[ ] Pastikan hak penggunaan konten\n[ ] Tonton hasil edit sampai selesai\n\nCatatan: audit otomatis hanya memeriksa metadata dan format. Tidak dapat mengonfirmasi kualitas video/audio atau hak cipta.`;
+  $('v17FinalAuditOutput').textContent=report;v17Report(report);
+}
+$('v17IntelligenceBtn').addEventListener('click',v17Intelligence);
+$('v17ContextBtn').addEventListener('click',v17Context);
+$('v17RankingBtn').addEventListener('click',v17Ranking);
+$('v17RetentionBtn').addEventListener('click',v17Retention);
+$('v17PackBtn').addEventListener('click',v17Pack);
+$('v17BackupBtn').addEventListener('click',v17Backup);
+$('v17RestoreBtn').addEventListener('click',()=>$('v17RestoreFile').click());
+$('v17RestoreFile').addEventListener('change',e=>{v17RestoreFile(e.target.files&&e.target.files[0]);e.target.value='';});
+$('v17FinalAuditBtn').addEventListener('click',v17FinalAudit);
+$('v17CopyReportBtn').addEventListener('click',()=>copyText($('v17ReportOutput').value));

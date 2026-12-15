@@ -13,7 +13,7 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="AI Hook Finder Studio">
       <span class="brand-mark">H</span>
-      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.7 BETA</i></small></span>
+      <span><strong>AI HOOK FINDER</strong><small>STUDIO <i>v1.8 BETA</i></small></span>
     </a>
     <div class="top-actions">
       <span class="status-dot">LOCAL MODE</span>
@@ -203,7 +203,22 @@
         </div>
         <div class="v14-prompt"><div class="v13-heading"><b>V1.7 INTELLIGENCE REPORT</b><button class="secondary-btn" id="v17CopyReportBtn" disabled>SALIN LAPORAN</button></div><textarea id="v17ReportOutput" rows="8" placeholder="Hasil analisis v1.7 akan tampil di sini..."></textarea></div>
       </section>
-    <footer><span>AI HOOK FINDER STUDIO · BETA 1.7</span><span>Built for creators · Android friendly</span></footer>
+
+      <section class="v18-tools">
+        <div class="v13-heading"><b>ADVANCED TRANSCRIPT & PRODUCTION INTELLIGENCE</b><span class="chunk-badge">v1.8</span></div>
+        <p class="tiny-note">Analisis lokal berbasis teks transkrip dan metadata. Tidak mengunduh atau memproses video/audio, dan tidak memakai API.</p>
+        <div class="v18-grid">
+          <article class="v18-card"><h3>01 · ADVANCED TRANSCRIPT INTELLIGENCE</h3><p class="tiny-note">Ringkas struktur transkrip, kepadatan informasi, pertanyaan, dan kalimat pemicu perhatian.</p><button class="secondary-btn full" id="v18TranscriptBtn">ANALISIS TRANSKRIP</button><div id="v18TranscriptOutput" class="v18-output">Belum dianalisis.</div></article>
+          <article class="v18-card"><h3>02 · MULTI-LANGUAGE HOOK DETECTION</h3><p class="tiny-note">Deteksi indikasi bahasa Indonesia, Inggris, atau campuran dari teks kandidat.</p><button class="secondary-btn full" id="v18LanguageBtn">DETEKSI BAHASA</button><div id="v18LanguageOutput" class="v18-output">Belum diperiksa.</div></article>
+          <article class="v18-card"><h3>03 · EMOTION & STORY PEAK DETECTION</h3><p class="tiny-note">Tandai kata/frasa emosional, konflik, kejutan, pertanyaan, dan payoff.</p><button class="secondary-btn full" id="v18PeakBtn">CARI STORY PEAK</button><div id="v18PeakOutput" class="v18-output">Belum dianalisis.</div></article>
+          <article class="v18-card"><h3>04 · AUTOMATIC CLIP SEQUENCE BUILDER</h3><p class="tiny-note">Susun kandidat berdasarkan timestamp menjadi urutan produksi yang runtut.</p><button class="secondary-btn full" id="v18SequenceBtn">SUSUN URUTAN KLIP</button><div id="v18SequenceOutput" class="v18-output">Belum disusun.</div></article>
+          <article class="v18-card"><h3>05 · ADVANCED SUBTITLE STYLING</h3><label for="v18SubtitleStyle">Preset gaya subtitle</label><select id="v18SubtitleStyle"><option value="bold">Bold Creator</option><option value="clean">Clean Minimal</option><option value="podcast">Podcast Highlight</option><option value="cinematic">Cinematic</option></select><button class="secondary-btn full" id="v18SubtitleBtn">BUAT STYLE GUIDE</button><div id="v18SubtitleOutput" class="v18-output">Pilih preset lalu buat panduan.</div></article>
+          <article class="v18-card"><h3>06 · PRODUCTION ANALYTICS DASHBOARD</h3><p class="tiny-note">Ringkasan jumlah kandidat, kelengkapan metadata, durasi valid, dan skor editorial.</p><button class="secondary-btn full" id="v18AnalyticsBtn">BUKA ANALYTICS</button><div id="v18AnalyticsOutput" class="v18-output">Belum dihitung.</div></article>
+          <article class="v18-card"><h3>07 · FULL WORKFLOW INTEGRATION</h3><p class="tiny-note">Buat checklist kerja dari transkrip hingga pemeriksaan final sebelum publikasi.</p><button class="primary-btn full" id="v18WorkflowBtn">GENERATE WORKFLOW</button><div id="v18WorkflowOutput" class="v18-output">Workflow belum dibuat.</div></article>
+        </div>
+        <div class="v14-prompt"><div class="v13-heading"><b>V1.8 WORKSPACE REPORT</b><button class="secondary-btn" id="v18CopyReportBtn" disabled>SALIN LAPORAN</button></div><textarea id="v18ReportOutput" rows="8" placeholder="Hasil analisis v1.8 akan tampil di sini..."></textarea></div>
+      </section>
+    <footer><span>AI HOOK FINDER STUDIO · BETA 1.8</span><span>Built for creators · Android friendly</span></footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="script.js"></script>

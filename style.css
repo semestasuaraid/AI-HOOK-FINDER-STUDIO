@@ -44,3 +44,12 @@
 .v17-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:250px;overflow:auto;margin-top:10px;padding:10px;border-radius:8px;background:#0b0b16;border:1px solid #29283d;color:#bcbad4;font:10px/1.65 'DM Mono',monospace}
 .v17-card button+button{margin-top:8px}
 @media(max-width:640px){.v17-grid{grid-template-columns:1fr}.v17-tools{padding:14px}}
+
+/* v1.8 Advanced Transcript & Production Intelligence */
+.v18-tools{margin:20px 0;padding:18px;border:1px solid #4b477d;border-radius:16px;background:linear-gradient(145deg,#19172f,#101b30)}
+.v18-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+.v18-card{min-width:0;padding:13px;background:#0c0c19;border:1px solid #393653;border-radius:11px}
+.v18-card h3{font:10px 'DM Mono',monospace;color:#c8b6ff;letter-spacing:.65px;margin:0 0 9px}
+.v18-card label{display:block;font-size:10px;color:#c7c6dc;margin:10px 0 6px}
+.v18-output{font:10px/1.65 'DM Mono',monospace;color:#bdb9d8;margin-top:10px;white-space:pre-wrap;max-height:230px;overflow:auto;overflow-wrap:anywhere}
+@media(max-width:640px){.v18-grid{grid-template-columns:1fr}.v18-tools{padding:14px}.v18-card{padding:12px}}
